@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OrgaLiv — Organ Donation Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Orga<span>Liv</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="active">Home</a>
+      <a href="hospitals.html">Hospitals</a>
+      <a href="find-organ.html">Find Organ</a>
+      <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
+    </div>
+    <div class="nav-actions">
+      <div id="navGuest">
+        <a href="login.html" class="btn-ghost">Log In</a>
+        <a href="register.html" class="btn-primary">Register</a>
+      </div>
+      <div id="navUser" style="display:none">
+        <span class="user-greeting" id="userGreeting"></span>
+        <button class="btn-ghost" onclick="logout()">Log Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🫀 India's Organ Donation Network</div>
+    <h1 class="hero-title">Give Life.<br/><em>Find Hope.</em></h1>
+    <p class="hero-sub">Connect organ donors with hospitals and recipients — all in one place. No more visiting every hospital. Find what you need, right now.</p>
+    <div class="hero-cta">
+
+  <a
+    href="#"
+    class="btn-hero-primary"
+    onclick="handleDonorAction('become'); return false;"
+  >
+    Become a Donor
+  </a>
+
+  <a
+    href="find-organ.html"
+    class="btn-hero-secondary"
+  >
+    Find an Organ →
+  </a>
+
+</div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" id="statDonors">0</span><span class="stat-label">Registered Donors</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" id="statHospitals">0</span><span class="stat-label">Partner Hospitals</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num" id="statOrgans">0</span><span class="stat-label">Organs Available</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="pulse-ring r1"></div>
+    <div class="pulse-ring r2"></div>
+    <div class="pulse-ring r3"></div>
+    <div class="heart-icon">🫀</div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-it-works">
+  <div class="container">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">Two paths, one mission</h2>
+    <div class="paths-grid">
+      <div class="path-card donor-path">
+        <h3>I want to Donate <span class="path-icon">💚</span> </h3>
+        <ol class="path-steps">
+          <li>Register and enter your city</li>
+          <li>Browse nearby certified hospitals</li>
+          <li>Fill your donor pledge form</li>
+          <li>Attend offline appointment & sign consent</li>
+          <li>Your pledge is active — status tracked online</li>
+        </ol>
+        <a
+  href="#"
+  class="path-btn donor-btn"
+  onclick="handleDonorAction('start'); return false;"
+>
+  Start Donating →
+</a>
+      </div>
+      <div class="path-divider">
+        <div class="divider-line"></div>
+        <div class="divider-circle">OR</div>
+        <div class="divider-line"></div>
+      </div>
+      <div class="path-card recipient-path">
+        <h3>I need an Organ <span class="path-icon">❤️</span></h3>
+        <ol class="path-steps">
+          <li>Register and enter your location</li>
+          <li>Browse hospitals with available organs</li>
+          <li>Filter by organ type & blood group</li>
+          <li>Submit a medical request form</li>
+          <li>Hospital reviews & schedules appointment</li>
+        </ol>
+        <a href="find-organ.html" class="path-btn recipient-btn">Find Organ →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- URGENCY BANNER -->
+<section class="urgency-banner">
+  <div class="container">
+    <div class="urgency-inner">
+      <div class="urgency-icon">⚡</div>
+      <div class="urgency-text">
+        <strong>Need an organ urgently?</strong>
+        <p>Skip the form — call our 24/7 helpline or directly browse live organ inventory at hospitals near you.</p>
+      </div>
+      <a href="find-organ.html" class="btn-urgency">View Live Inventory</a>
+    </div>
+  </div>
+</section>
+
+<!-- AVAILABLE ORGANS PREVIEW -->
+<section class="section organs-preview">
+  <div class="container">
+    <div class="section-label">Live Inventory</div>
+    <h2 class="section-title">Organs available now</h2>
+    <div class="organs-grid" id="organsPreview"></div>
+    <div class="center-btn">
+      <a href="find-organ.html" class="btn-primary">View All Available Organs</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo">Orga<span>Liv</span></div>
+        <p>Connecting donors, hospitals, and recipients to save lives across India.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="hospitals.html">Find Hospitals</a>
+          <a href="find-organ.html">Find Organs</a>
+          <a href="register.html">Register</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Hospitals</h4>
+          <a href="register.html?type=hospital">Hospital Registration</a>
+          <a href="dashboard.html">Hospital Dashboard</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 OrgaLiv — College Project. Built to save lives.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script src="notificationManager.js"></script>
+<script>
+
+ // =========================================
+// DONOR ACTION
+// =========================================
+
+async function handleDonorAction(action) {
+
+  const user =
+    DB.getCurrentUser();
+
+
+  // =========================================
+  // USER NOT LOGGED IN
+  // =========================================
+
+  if (!user) {
+
+    window.location.href =
+      'register.html?redirect=donor';
+
+    return;
+  }
+
+
+  // =========================================
+  // USER ALREADY LOGGED IN
+  // =========================================
+
+  try {
+
+    const donor =
+      await DB.getDonorByUserId(
+        user.id
+      );
+
+
+    // =========================================
+    // NO DONOR RECORD
+    // =========================================
+
+    if (!donor) {
+
+      window.location.href =
+        'donor.html';
+
+      return;
+    }
+
+
+    // =========================================
+    // BECOME A DONOR
+    // =========================================
+
+    if (action === 'become') {
+
+      alert(
+        'You are already registered as a donor.'
+      );
+
+      window.location.href =
+        'dashboard.html';
+
+      return;
+    }
+
+
+    // =========================================
+    // START DONATING
+    // =========================================
+
+    if (action === 'start') {
+
+      const status =
+        donor.verification_status;
+
+
+      // =========================================
+      // PENDING
+      // =========================================
+
+      if (status === 'pending') {
+
+        alert(
+          'Your donor application is waiting for hospital verification.'
+        );
+
+        return;
+      }
+
+
+      // =========================================
+      // VERIFIED
+      // =========================================
+
+      if (status === 'verified') {
+
+        alert(
+          'Your donor application has been verified. Please wait for your hospital appointment.'
+        );
+
+        window.location.href =
+          'dashboard.html';
+
+        return;
+      }
+
+
+      // =========================================
+      // APPOINTMENT SCHEDULED
+      // =========================================
+
+      if (
+        status === 'appointment_scheduled'
+      ) {
+
+        alert(
+          'Your hospital appointment has been scheduled. Please check your dashboard for the appointment details.'
+        );
+
+        window.location.href =
+          'dashboard.html';
+
+        return;
+      }
+
+
+      // =========================================
+      // DONOR ACCEPTED
+      // =========================================
+
+      if (
+        status === 'donor_accepted'
+      ) {
+
+        alert(
+          'You have been accepted as a donor. Please check your dashboard for the next step.'
+        );
+
+        window.location.href =
+          'dashboard.html';
+
+        return;
+      }
+
+
+      // =========================================
+      // DONOR REJECTED
+      // =========================================
+
+      if (
+        status === 'donor_rejected'
+      ) {
+
+        alert(
+          'Your donor application was rejected. Please check your dashboard for more information.'
+        );
+
+        window.location.href =
+          'dashboard.html';
+
+        return;
+      }
+
+
+      // =========================================
+      // ORGAN ALREADY DONATED
+      // =========================================
+
+      if (
+        status === 'organ_donated'
+      ) {
+
+        alert(
+          'Your donation process has already been completed.'
+        );
+
+        window.location.href =
+          'dashboard.html';
+
+        return;
+      }
+
+
+      // =========================================
+      // UNKNOWN STATUS
+      // =========================================
+
+      alert(
+        'Your donor status could not be determined. Please check your dashboard.'
+      );
+
+      window.location.href =
+        'dashboard.html';
+
+    }
+
+  }
+
+
+  // =========================================
+  // ERROR
+  // =========================================
+
+  catch (error) {
+
+    console.error(
+      'Donor status check failed:',
+      error
+    );
+
+
+    alert(
+      'Unable to check your donor status. Please try again.'
+    );
+
+  }
+
+}
+
+
+  // =========================================
+  // LOAD HOMEPAGE
+  // =========================================
+
+  async function loadHomePage() {
+
+    initNav();
+
+
+    try {
+
+      // =========================================
+      // FETCH MYSQL DATA
+      // =========================================
+
+      const donorsResponse =
+        await DB.getDonors();
+
+
+      const hospitalsResponse =
+        await DB.getHospitals();
+
+
+      const organsResponse =
+        await DB.getOrgans();
+
+
+      // =========================================
+      // DEBUG
+      // =========================================
+
+      console.log(
+        "Donors:",
+        donorsResponse
+      );
+
+
+      console.log(
+        "Hospitals:",
+        hospitalsResponse
+      );
+
+
+      console.log(
+        "Organs:",
+        organsResponse
+      );
+
+
+      // =========================================
+      // EXTRACT ARRAYS
+      // =========================================
+
+      const donorsData =
+
+        Array.isArray(donorsResponse)
+
+          ? donorsResponse
+
+          : donorsResponse.donors || [];
+
+
+      const hospitalsData =
+
+        Array.isArray(hospitalsResponse)
+
+          ? hospitalsResponse
+
+          : hospitalsResponse.hospitals || [];
+
+
+      const organsData =
+
+        Array.isArray(organsResponse)
+
+          ? organsResponse
+
+          : organsResponse.organs || [];
+
+
+      // =========================================
+      // COUNTS
+      // =========================================
+
+      const donors =
+        donorsData.length;
+
+
+      const hospitals =
+        hospitalsData.length;
+
+
+      const organs =
+        organsData.filter(
+
+          o =>
+            o.status === 'available'
+
+        ).length;
+
+
+      // =========================================
+      // UPDATE HERO STATS
+      // =========================================
+
+      const donorStat =
+        document.getElementById(
+          'statDonors'
+        );
+
+
+      const hospitalStat =
+        document.getElementById(
+          'statHospitals'
+        );
+
+
+      const organStat =
+        document.getElementById(
+          'statOrgans'
+        );
+
+
+      if (donorStat) {
+
+        donorStat.innerText =
+          donors;
+
+      }
+
+
+      if (hospitalStat) {
+
+        hospitalStat.innerText =
+          hospitals;
+
+      }
+
+
+      if (organStat) {
+
+        organStat.innerText =
+          organs;
+
+      }
+
+
+      // =========================================
+      // ORGAN PREVIEW
+      // =========================================
+
+      const previewOrgans =
+
+        organsData
+
+          .filter(
+
+            o =>
+              o.status === 'available'
+
+          )
+
+          .slice(0, 6);
+
+
+      const grid =
+        document.getElementById(
+          'organsPreview'
+        );
+
+
+      // Safety check
+
+      if (!grid) {
+
+        return;
+
+      }
+
+
+      // =========================================
+      // EMPTY STATE
+      // =========================================
+
+      if (
+        previewOrgans.length === 0
+      ) {
+
+        grid.innerHTML = `
+
+          <p
+            style="
+              grid-column:1/-1;
+              text-align:center;
+              color:var(--muted);
+              padding:40px;
+            "
+          >
+
+            No organs currently listed.
+
+          </p>
+
+        `;
+
+        return;
+      }
+
+
+      // =========================================
+      // CLEAR GRID
+      // =========================================
+
+      grid.innerHTML = '';
+
+
+      // =========================================
+      // CREATE ORGAN CARDS
+      // =========================================
+
+      previewOrgans.forEach(
+        o => {
+
+
+          // =========================================
+          // MATCH HOSPITAL
+          // =========================================
+
+          const hospital =
+            hospitalsData.find(
+
+              h =>
+                h.id == o.hospital_id
+
+            );
+
+
+          // =========================================
+          // CREATE CARD
+          // =========================================
+
+          grid.innerHTML += `
+
+            <div class="organ-card">
+
+              <div class="organ-icon">
+
+                ${organEmoji(o.type)}
+
+              </div>
+
+
+              <div class="organ-name">
+
+                ${o.type}
+
+              </div>
+
+
+              <div class="organ-meta">
+
+                <span class="badge blood">
+
+                  ${o.blood_group}
+
+                </span>
+
+              </div>
+
+
+              <div class="organ-hospital">
+
+                ${
+                  hospital
+                    ? hospital.name
+                    : 'Unknown Hospital'
+                }
+
+              </div>
+
+
+              <div class="organ-city">
+
+                ${
+                  hospital
+                    ? hospital.city
+                    : ''
+                }
+
+              </div>
+
+
+              <a
+                href="find-organ.html"
+                class="organ-link"
+              >
+
+                Request →
+
+              </a>
+
+            </div>
+
+          `;
+
+        }
+      );
+
+    }
+
+
+    // =========================================
+    // ERROR
+    // =========================================
+
+    catch (err) {
+
+      console.error(
+        'Homepage loading error:',
+        err
+      );
+
+    }
+
+  }
+
+
+
+  // =========================================
+  // ORGAN EMOJIS
+  // =========================================
+
+  function organEmoji(type) {
+
+    const organ =
+      String(type || '')
+        .toLowerCase();
+
+
+    if (
+      organ.includes('heart')
+    ) {
+
+      return '🫀';
+
+    }
+
+
+    if (
+      organ.includes('kidney')
+    ) {
+
+      return '🫘';
+
+    }
+
+
+    if (
+      organ.includes('liver')
+    ) {
+
+      return '🫀';
+
+    }
+
+
+    if (
+      organ.includes('lung')
+    ) {
+
+      return '🫁';
+
+    }
+
+
+    if (
+      organ.includes('eye') ||
+      organ.includes('cornea')
+    ) {
+
+      return '👁️';
+
+    }
+
+
+    return '🫀';
+
+  }
+
+
+
+  // =========================================
+  // CHECK USER NOTIFICATIONS
+  // =========================================
+
+  async function checkLoginNotifications() {
+
+    try {
+
+      const user =
+        DB.getCurrentUser();
+
+
+      // =========================================
+      // NOT LOGGED IN
+      // =========================================
+
+      if (!user) {
+
+        return;
+
+      }
+
+
+      // =========================================
+      // ONLY NORMAL USERS
+      // =========================================
+
+      if (
+        user.type !== "user"
+      ) {
+
+        return;
+
+      }
+
+
+      const response =
+        await DB.getUserNotifications(
+          user.id
+        );
+
+
+      const notifications =
+
+        response.notifications || [];
+
+
+      const unread =
+        notifications.filter(
+
+          n =>
+            n.status === "unread"
+
+        );
+
+
+      // =========================================
+      // NO UNREAD NOTIFICATIONS
+      // =========================================
+
+      if (
+        unread.length === 0
+      ) {
+
+        return;
+
+      }
+
+
+      // =========================================
+      // SHOW LATEST NOTIFICATION
+      // =========================================
+
+      alert(
+
+        "🎉 " +
+        unread[0].message
+
+      );
+
+
+      // =========================================
+      // MARK AS READ
+      // =========================================
+
+      await DB.markUserNotificationsRead(
+
+        user.id
+
+      );
+
+    }
+
+
+    catch (err) {
+
+      console.error(
+        'Notification error:',
+        err
+      );
+
+    }
+
+  }
+
+
+
+  // =========================================
+  // START HOMEPAGE
+  // =========================================
+
+  loadHomePage();
+
+
+  // =========================================
+  // GLOBAL NOTIFICATIONS
+  // =========================================
+
+  checkGlobalNotifications();
+
+
+  setInterval(
+
+    checkGlobalNotifications,
+
+    15000
+
+  );
+
+
+  // =========================================
+  // USER NOTIFICATIONS
+  // =========================================
+
+  checkLoginNotifications();
+
+</script>
+</body>
+</html>

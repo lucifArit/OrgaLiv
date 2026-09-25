@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login — OrgaLiv</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav class="nav"><div class="nav-inner"><a href="index.html" class="logo">Orga<span>Liv</span></a></div></nav>
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="subtitle">Log in to your OrgaLiv account</p>
+    <div id="formError" class="form-error"></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Your password"/>
+    </div>
+    <button class="form-submit" onclick="doLogin()">Log In →</button>
+    <p class="form-footer">Don't have an account? <a href="register.html">Register here</a></p>
+    <p class="form-footer" style="margin-top:8px; font-size:0.75rem; color:var(--muted)">
+      Hospital login: use hospital email + password: <strong>hospital123</strong>
+    </p>
+  </div>
+</div>
+ <script src="db.js"></script>
+<script src="app.js"></script>
+
+<script>
+
+  // =========================================
+  // REDIRECT IF ALREADY LOGGED IN
+  // =========================================
+
+  if (DB.getCurrentUser()) {
+
+    window.location.href =
+      'dashboard.html';
+
+  }
+
+
+  // =========================================
+  // LOGIN FUNCTION
+  // =========================================
+
+  async function doLogin() {
+
+    const email =
+      document.getElementById('email')
+        .value.trim();
+
+
+    const password =
+      document.getElementById('password')
+        .value;
+
+
+    const errEl =
+      document.getElementById('formError');
+
+
+    // =========================================
+    // CLEAR OLD ERROR
+    // =========================================
+
+    errEl.textContent = '';
+
+    errEl.classList.remove('show');
+
+
+    // =========================================
+    // VALIDATION
+    // =========================================
+
+    if (!email || !password) {
+
+      errEl.textContent =
+        'Please fill in all fields';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+    try {
+
+      // =========================================
+      // LOGIN API
+      // =========================================
+
+      const result =
+        await DB.login(
+          email,
+          password
+        );
+
+
+      console.log(result);
+
+
+      // =========================================
+      // LOGIN FAILED
+      // =========================================
+
+      if (!result.success) {
+
+        errEl.textContent =
+
+          result.message ||
+
+          result.error ||
+
+          'Login failed';
+
+        errEl.classList.add('show');
+
+        return;
+
+      }
+
+
+      // =========================================
+      // LOGIN SUCCESS
+      // =========================================
+
+      if (
+        result.success &&
+        result.user
+      ) {
+
+
+        // =========================================
+        // GET REDIRECT PARAMETER
+        // =========================================
+
+        const params =
+          new URLSearchParams(
+            window.location.search
+          );
+
+
+        const redirect =
+          params.get('redirect');
+
+
+        // =========================================
+        // DONOR REGISTRATION FLOW
+        // =========================================
+
+        if (
+          redirect === 'donor'
+        ) {
+
+          window.location.href =
+            'donor.html';
+
+          return;
+
+        }
+
+
+        // =========================================
+        // HOSPITAL LOGIN
+        // =========================================
+
+        if (
+          result.user.type === 'hospital'
+        ) {
+
+          window.location.href =
+            'dashboard.html';
+
+          return;
+
+        }
+
+
+        // =========================================
+        // NORMAL USER LOGIN
+        // =========================================
+
+        window.location.href =
+          'index.html';
+
+      }
+
+    }
+
+
+    // =========================================
+    // SERVER / CONNECTION ERROR
+    // =========================================
+
+    catch (err) {
+
+      console.error(err);
+
+      errEl.textContent =
+        'Server connection failed';
+
+      errEl.classList.add('show');
+
+    }
+
+  }
+
+
+  // =========================================
+  // ENTER KEY LOGIN
+  // =========================================
+
+  document.addEventListener(
+
+    'keydown',
+
+    e => {
+
+      if (
+        e.key === 'Enter'
+      ) {
+
+        doLogin();
+
+      }
+
+    }
+
+  );
+
+</script>
+</body>
+</html>

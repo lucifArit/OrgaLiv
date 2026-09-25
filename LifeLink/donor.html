@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8"/>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Become a Future Donor — OrgaLiv</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link
+    rel="stylesheet"
+    href="style.css"
+  />
+
+</head>
+
+
+<body>
+
+
+  <!-- =========================================
+       NAVBAR
+  ========================================== -->
+
+  <nav class="nav">
+
+    <div class="nav-inner">
+
+      <a
+        href="index.html"
+        class="logo"
+      >
+        Orga<span>Liv</span>
+      </a>
+
+
+      <div class="nav-actions">
+
+        <a
+          href="dashboard.html"
+          class="btn-ghost"
+        >
+          Dashboard
+        </a>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+
+
+  <!-- =========================================
+       PAGE
+  ========================================== -->
+
+  <div
+    class="auth-page"
+    style="
+      align-items:flex-start;
+      padding-top:60px;
+    "
+  >
+
+    <div
+      class="auth-card"
+      style="max-width:700px;"
+    >
+
+
+      <!-- =====================================
+           TITLE
+      ====================================== -->
+
+      <h1>
+        Become a Future Donor
+      </h1>
+
+
+      <p class="subtitle">
+
+        Register your intention to become an
+        organ donor. Actual donation will only
+        happen after medical and legal approval.
+
+      </p>
+
+
+
+      <!-- =====================================
+           SUCCESS
+      ====================================== -->
+
+      <div
+        id="formSuccess"
+        class="form-success"
+        style="display:none;"
+      ></div>
+
+
+
+      <!-- =====================================
+           ERROR
+      ====================================== -->
+
+      <div
+        id="formError"
+        class="form-error"
+      ></div>
+
+
+
+      <!-- =====================================
+           ALREADY REGISTERED
+      ====================================== -->
+
+      <div
+        id="alreadyRegistered"
+        style="
+          display:none;
+          padding:18px;
+          margin-bottom:20px;
+          border-radius:12px;
+          background:#fff4f4;
+          border:1px solid #f1caca;
+          line-height:1.6;
+        "
+      >
+
+        <strong>
+          You are already registered as a donor.
+        </strong>
+
+        <br>
+
+        You don't need to create another donor
+        profile.
+
+        <br><br>
+
+        <a
+          href="dashboard.html"
+          class="btn-ghost"
+        >
+          Go to Dashboard →
+        </a>
+
+      </div>
+
+
+
+      <!-- =====================================
+           FORM
+      ====================================== -->
+
+      <form id="donorForm">
+
+
+        <!-- ===================================
+             NAME + AGE
+        ==================================== -->
+
+        <div class="form-row">
+
+
+          <div class="form-group">
+
+            <label>
+              Full Name *
+            </label>
+
+            <input
+              type="text"
+              id="dName"
+              placeholder="Your full name"
+              required
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Age *
+            </label>
+
+            <input
+              type="number"
+              id="dAge"
+              placeholder="25"
+              min="18"
+              max="70"
+              required
+            >
+
+          </div>
+
+
+        </div>
+
+
+
+        <!-- ===================================
+             EMAIL
+        ==================================== -->
+
+        <div class="form-group">
+
+          <label>
+            Email Address *
+          </label>
+
+          <input
+            type="email"
+            id="dEmail"
+            placeholder="you@example.com"
+            required
+          >
+
+        </div>
+
+
+
+        <!-- ===================================
+             PHONE
+        ==================================== -->
+
+        <div class="form-group">
+
+          <label>
+            Phone Number *
+          </label>
+
+          <input
+            type="tel"
+            id="dPhone"
+            placeholder="9876543210"
+            required
+          >
+
+        </div>
+
+<div class="form-group">
+    <label>Family Member Name *</label>
+    <input
+        type="text"
+        id="familyMemberName"
+        placeholder="Enter family member name"
+    />
+</div>
+
+<div class="form-group">
+    <label>Relationship *</label>
+    <input
+        type="text"
+        id="familyMemberRelation"
+        placeholder="e.g. Father, Mother, Brother"
+    />
+</div>
+
+<div class="form-group">
+    <label>Family Member Phone *</label>
+    <input
+        type="tel"
+        id="familyMemberPhone"
+        placeholder="Enter phone number"
+    />
+</div>
+
+        <!-- ===================================
+             CITY + BLOOD
+        ==================================== -->
+
+        <div class="form-row">
+
+
+          <div class="form-group">
+
+            <label>
+              City *
+            </label>
+
+            <input
+              type="text"
+              id="dCity"
+              placeholder="Your city"
+              required
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Blood Group *
+            </label>
+
+            <select
+              id="dBlood"
+              required
+            >
+
+              <option value="">
+                Select
+              </option>
+
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+
+            </select>
+
+          </div>
+
+
+        </div>
+
+
+
+        <!-- ===================================
+             HOSPITAL
+        ==================================== -->
+
+        <div class="form-group">
+
+          <label>
+            Choose Hospital *
+          </label>
+
+          <select
+            id="dHospital"
+            required
+          >
+
+            <option value="">
+              Loading hospitals...
+            </option>
+
+          </select>
+
+        </div>
+
+
+
+        <!-- ===================================
+             ORGANS
+        ==================================== -->
+
+        <div class="form-group">
+
+          <label>
+            Organs You Want To Donate *
+          </label>
+
+
+          <div class="organ-checkboxes">
+
+
+            <label>
+              
+              <input
+                type="checkbox"
+                name="organs"
+                value="Eyes"
+              >
+
+              Eyes
+
+            </label>
+            
+            <label>
+              
+              <input
+                type="checkbox"
+                name="organs"
+                value="Kidney"
+              >
+
+              Kidney
+
+            </label>
+
+
+            <label>
+
+              <input
+                type="checkbox"
+                name="organs"
+                value="Liver"
+              >
+
+              Liver
+
+            </label>
+
+
+            <label>
+
+              <input
+                type="checkbox"
+                name="organs"
+                value="Heart"
+              >
+
+              Heart
+
+            </label>
+
+
+            <label>
+
+              <input
+                type="checkbox"
+                name="organs"
+                value="Lung"
+              >
+
+              Lung
+
+            </label>
+
+
+            <label>
+
+              <input
+                type="checkbox"
+                name="organs"
+                value="Cornea"
+              >
+
+              Cornea
+
+            </label>
+
+
+            <label>
+
+              <input
+                type="checkbox"
+                name="organs"
+                value="Pancreas"
+              >
+
+              Pancreas
+
+            </label>
+
+
+            
+
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ===================================
+             MEDICAL HISTORY
+        ==================================== -->
+
+        <div class="form-group">
+
+          <label>
+            Medical History *
+          </label>
+
+          <textarea
+            id="dHistory"
+            placeholder="Write any relevant medical history, surgeries, allergies, or other information..."
+            rows="5"
+            required
+            style="
+              width:100%;
+              padding:14px;
+              border-radius:14px;
+              border:1px solid var(--border);
+              background:var(--soft);
+              resize:vertical;
+              font-family:inherit;
+            "
+          ></textarea>
+
+        </div>
+
+
+
+        <!-- ===================================
+             DECLARATION
+        ==================================== -->
+
+        <div
+          class="form-group"
+          style="
+            display:flex;
+            align-items:flex-start;
+            gap:10px;
+          "
+        >
+
+          <input
+            type="checkbox"
+            id="dAgree"
+            style="
+              accent-color:var(--red);
+              width:18px;
+              height:18px;
+              margin-top:2px;
+              flex-shrink:0;
+            "
+          >
+
+
+          <label
+            for="dAgree"
+            style="
+              font-size:.9rem;
+              line-height:1.5;
+              cursor:pointer;
+            "
+          >
+
+            I understand that this is a future
+            donor registration. Actual organ
+            donation will only happen after
+            medical, legal, and hospital approval.
+
+          </label>
+
+        </div>
+
+
+
+        <!-- ===================================
+             SUBMIT
+        ==================================== -->
+
+        <button
+          type="submit"
+          id="submitDonorBtn"
+          class="form-submit"
+        >
+
+          Register as Future Donor →
+
+        </button>
+
+
+      </form>
+
+
+
+      <!-- =====================================
+           FOOTER
+      ====================================== -->
+
+      <p class="form-footer">
+
+        Want to find available organs?
+
+        <a href="find-organ.html">
+          Search Organ
+        </a>
+
+      </p>
+
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================
+       SCRIPTS
+  ========================================== -->
+
+  <script src="notificationManager.js"></script>
+
+  <script src="db.js"></script>
+
+
+  <script>
+
+
+    // =========================================
+    // ELEMENTS
+    // =========================================
+
+    const form =
+      document.getElementById(
+        'donorForm'
+      );
+
+
+    const errorBox =
+      document.getElementById(
+        'formError'
+      );
+
+
+    const successBox =
+      document.getElementById(
+        'formSuccess'
+      );
+
+
+    const alreadyBox =
+      document.getElementById(
+        'alreadyRegistered'
+      );
+
+
+    const submitButton =
+      document.getElementById(
+        'submitDonorBtn'
+      );
+
+
+    let currentUser = null;
+
+
+    let donorAlreadyExists = false;
+
+
+
+    // =========================================
+    // ERROR HELPER
+    // =========================================
+
+    function showError(message) {
+
+      errorBox.innerText =
+        message;
+
+      errorBox.style.display =
+        'block';
+
+    }
+
+
+
+    // =========================================
+    // CLEAR ERROR
+    // =========================================
+
+    function clearError() {
+
+      errorBox.innerText = '';
+
+      errorBox.style.display =
+        'none';
+
+    }
+
+
+
+    // =========================================
+    // LOAD HOSPITALS
+    // =========================================
+
+    async function loadHospitals() {
+
+      const select =
+        document.getElementById(
+          'dHospital'
+        );
+
+
+      try {
+
+        const response =
+          await DB.getHospitals();
+
+
+        const hospitals =
+
+          Array.isArray(response)
+
+            ? response
+
+            : response.hospitals || [];
+
+
+        if (
+          hospitals.length === 0
+        ) {
+
+          select.innerHTML = `
+
+            <option value="">
+              No hospitals available
+            </option>
+
+          `;
+
+          return;
+
+        }
+
+
+        select.innerHTML = `
+
+          <option value="">
+            Select Hospital
+          </option>
+
+        `;
+
+
+        hospitals.forEach(
+          hospital => {
+
+            select.innerHTML += `
+
+              <option
+                value="${hospital.id}"
+              >
+
+                ${hospital.name}
+
+                ${
+                  hospital.city
+                    ? ` (${hospital.city})`
+                    : ''
+                }
+
+              </option>
+
+            `;
+
+          }
+        );
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Hospital loading error:',
+          error
+        );
+
+
+        select.innerHTML = `
+
+          <option value="">
+            Failed to load hospitals
+          </option>
+
+        `;
+
+      }
+
+    }
+
+
+
+    // =========================================
+    // CHECK EXISTING DONOR
+    // =========================================
+
+    async function checkExistingDonor() {
+
+      currentUser =
+        DB.getCurrentUser();
+
+
+      if (!currentUser) {
+
+        showError(
+          'Please login before registering as a donor.'
+        );
+
+
+        form.style.display =
+          'none';
+
+        return;
+
+      }
+
+
+      try {
+
+        const donor =
+          await DB.getDonorByUserId(
+            currentUser.id
+          );
+
+
+        if (donor) {
+
+          donorAlreadyExists =
+            true;
+
+
+          form.style.display =
+            'none';
+
+
+          alreadyBox.style.display =
+            'block';
+
+
+          return;
+
+        }
+
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Donor check failed:',
+          error
+        );
+
+      }
+
+
+      // =======================================
+      // PREFILL USER INFORMATION
+      // =======================================
+
+      const name =
+        currentUser.name ||
+        '';
+
+
+      const age =
+        currentUser.age ||
+        '';
+
+
+      const phone =
+        currentUser.phone ||
+        '';
+
+
+      const email =
+        currentUser.email ||
+        '';
+
+
+      const bloodGroup =
+        currentUser.bloodGroup ||
+        '';
+
+
+      const city =
+        currentUser.city ||
+        '';
+
+
+      document.getElementById(
+        'dName'
+      ).value = name;
+
+
+      document.getElementById(
+        'dAge'
+      ).value = age;
+
+
+      document.getElementById(
+        'dPhone'
+      ).value = phone;
+
+
+      document.getElementById(
+        'dEmail'
+      ).value = email;
+
+
+      document.getElementById(
+        'dBlood'
+      ).value = bloodGroup;
+
+
+      document.getElementById(
+        'dCity'
+      ).value = city;
+
+    }
+
+
+
+    // =========================================
+    // SUBMIT DONOR FORM
+    // =========================================
+
+    form.addEventListener(
+      'submit',
+      async function(event) {
+
+        event.preventDefault();
+
+
+        clearError();
+
+
+        successBox.style.display =
+          'none';
+
+
+        // =====================================
+        // LOGIN CHECK
+        // =====================================
+
+        if (!currentUser) {
+
+          showError(
+            'Please login before registering as a donor.'
+          );
+
+          return;
+
+        }
+
+
+        // =====================================
+        // EXTRA DUPLICATE CHECK
+        // =====================================
+
+        if (donorAlreadyExists) {
+
+          showError(
+            'You are already registered as a donor.'
+          );
+
+          return;
+
+        }
+
+
+        // =====================================
+        // GET VALUES
+        // =====================================
+
+        const hospitalId =
+          document
+            .getElementById('dHospital')
+            .value;
+
+
+        const name =
+          document
+            .getElementById('dName')
+            .value
+            .trim();
+
+
+        const age =
+          document
+            .getElementById('dAge')
+            .value;
+
+
+        const phone =
+          document
+            .getElementById('dPhone')
+            .value
+            .trim();
+
+
+        const email =
+          document
+            .getElementById('dEmail')
+            .value
+            .trim();
+        
+
+        const bloodGroup =
+          document
+            .getElementById('dBlood')
+            .value;
+
+const familyMemberName =
+    document.getElementById('familyMemberName').value.trim();
+
+const familyMemberRelation =
+    document.getElementById('familyMemberRelation').value.trim();
+
+const familyMemberPhone =
+    document.getElementById('familyMemberPhone').value.trim();
+        const city =
+          document
+            .getElementById('dCity')
+            .value
+            .trim();
+
+
+        const medicalHistory =
+          document
+            .getElementById('dHistory')
+            .value
+            .trim();
+
+
+
+        // =====================================
+        // SELECTED ORGANS
+        // =====================================
+
+        const selectedOrgans =
+
+          Array.from(
+
+            document.querySelectorAll(
+              'input[name="organs"]:checked'
+            )
+
+          ).map(
+
+            checkbox =>
+              checkbox.value
+
+          );
+
+
+
+        // =====================================
+        // VALIDATION
+        // =====================================
+
+        if (!hospitalId) {
+
+          showError(
+            'Please select a hospital.'
+          );
+
+          return;
+
+        }
+
+
+        if (!name) {
+
+          showError(
+            'Please enter your full name.'
+          );
+
+          return;
+
+        }
+
+
+        if (!age) {
+
+          showError(
+            'Please enter your age.'
+          );
+
+          return;
+
+        }
+
+
+        if (
+          Number(age) < 18 ||
+          Number(age) > 70
+        ) {
+
+          showError(
+            'Age must be between 18 and 70.'
+          );
+
+          return;
+
+        }
+
+
+        if (!phone) {
+
+          showError(
+            'Please enter your phone number.'
+          );
+
+          return;
+
+        }
+
+
+        if (!email) {
+
+          showError(
+            'Please enter your email.'
+          );
+
+          return;
+
+        }
+
+
+        if (!bloodGroup) {
+
+          showError(
+            'Please select your blood group.'
+          );
+
+          return;
+
+        }
+
+
+        if (!city) {
+
+          showError(
+            'Please enter your city.'
+          );
+
+          return;
+
+        }
+
+
+        if (!medicalHistory) {
+
+          showError(
+            'Please enter your medical history.'
+          );
+
+          return;
+
+        }
+
+
+        if (
+          selectedOrgans.length === 0
+        ) {
+
+          showError(
+            'Please select at least one organ.'
+          );
+
+          return;
+
+        }
+
+
+        if (
+          !document
+            .getElementById('dAgree')
+            .checked
+        ) {
+
+          showError(
+            'Please accept the declaration.'
+          );
+
+          return;
+
+        }
+
+
+
+        // =====================================
+        // PAYLOAD
+        // =====================================
+
+        const payload = {
+
+          user_id:
+            currentUser.id,
+
+          hospital_id:
+            hospitalId,
+
+          name:
+            name,
+
+          age:
+            age,
+
+          phone:
+            phone,
+
+          email:
+            email,
+
+          blood_group:
+            bloodGroup,
+family_member_name: familyMemberName,
+family_member_relation: familyMemberRelation,
+family_member_phone: familyMemberPhone,
+          city:
+            city,
+
+          medical_history:
+            medicalHistory,
+
+          organs:
+            JSON.stringify(
+              selectedOrgans
+            )
+
+        };
+
+
+        console.log(
+          'Donor registration payload:',
+          payload
+        );
+
+
+
+        // =====================================
+        // DISABLE BUTTON
+        // =====================================
+
+        submitButton.disabled =
+          true;
+
+        submitButton.innerText =
+          'Registering...';
+
+
+
+        try {
+
+          const result =
+            await DB.addDonor(
+              payload
+            );
+
+
+          console.log(
+            'Donor registration result:',
+            result
+          );
+
+
+          // ===================================
+          // SUCCESS
+          // ===================================
+
+          if (
+            result &&
+            result.success
+          ) {
+
+            successBox.innerText =
+              'Future donor registered successfully.';
+
+            successBox.style.display =
+              'block';
+
+
+            submitButton.innerText =
+              'Registration Complete';
+
+
+            // =================================
+            // REDIRECT
+            // =================================
+
+            setTimeout(
+              () => {
+
+                window.location.href =
+                  'dashboard.html';
+
+              },
+              1500
+            );
+
+
+            return;
+
+          }
+
+
+          // ===================================
+          // FAILED
+          // ===================================
+
+          submitButton.disabled =
+            false;
+
+          submitButton.innerText =
+            'Register as Future Donor →';
+
+
+          showError(
+
+            result &&
+            result.message
+
+              ? result.message
+
+              : 'Donor registration failed.'
+
+          );
+
+        }
+
+
+        catch (error) {
+
+          console.error(
+            'Donor registration error:',
+            error
+          );
+
+
+          submitButton.disabled =
+            false;
+
+          submitButton.innerText =
+            'Register as Future Donor →';
+
+
+          showError(
+            'Server connection failed. Please try again.'
+          );
+
+        }
+
+      }
+    );
+
+
+
+    // =========================================
+    // GLOBAL NOTIFICATIONS
+    // =========================================
+
+    if (
+      typeof checkGlobalNotifications ===
+      'function'
+    ) {
+
+      checkGlobalNotifications();
+
+
+      setInterval(
+        checkGlobalNotifications,
+        15000
+      );
+
+    }
+
+
+
+    // =========================================
+    // INITIALIZE
+    // =========================================
+
+    async function init() {
+
+      await loadHospitals();
+
+      await checkExistingDonor();
+
+    }
+
+
+    init();
+
+  </script>
+
+
+</body>
+
+</html>

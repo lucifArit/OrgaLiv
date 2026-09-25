@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Become Donor — OrgaLiv</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+
+  <nav class="nav">
+
+    <div class="nav-inner">
+
+      <a href="index.html" class="logo">
+        Orga<span>Liv</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="hospitals.html">Hospitals</a>
+        <a href="find-organ.html">Find Organ</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-actions">
+
+        <div id="navUser">
+
+          <span
+            class="user-greeting"
+            id="userGreeting"
+          ></span>
+
+          <button
+            class="btn-ghost"
+            onclick="logout()"
+          >
+            Log Out
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+
+  <!-- PAGE -->
+
+  <section class="auth-page">
+
+    <div
+      class="auth-card"
+      style="max-width:700px;"
+    >
+
+      <h1>
+        Become an Organ Donor
+      </h1>
+
+      <p class="subtitle">
+
+        Submit your donor pledge to a hospital
+
+      </p>
+
+
+      <!-- ERROR -->
+
+      <div
+        id="formError"
+        class="form-error"
+      ></div>
+
+
+      <!-- SUCCESS -->
+
+      <div
+        id="formSuccess"
+        class="form-success"
+        style="
+          display:none;
+          color:green;
+          margin-bottom:20px;
+          font-weight:600;
+        "
+      >
+        Donor Registered Successfully
+      </div>
+
+
+      <!-- HOSPITAL -->
+
+      <div class="form-group">
+
+        <label>
+          Select Hospital *
+        </label>
+
+        <select id="hospital">
+
+          <option value="">
+            Loading hospitals...
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- ORGAN -->
+
+      <div class="form-group">
+
+        <label>
+          Organ You Want To Donate *
+        </label>
+
+        <select id="organ">
+
+          <option value="">
+            Select Organ
+          </option>
+
+          <option>
+            Eyes
+          </option>
+          
+          <option>
+            Kidney
+          </option>
+
+          <option>
+            Liver
+          </option>
+
+          <option>
+            Heart
+          </option>
+
+          <option>
+            Lung
+          </option>
+
+          <option>
+            Cornea
+          </option>
+
+          <option>
+            Pancreas
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- MEDICAL HISTORY -->
+
+      <div class="form-group">
+
+        <label>
+          Medical History
+        </label>
+
+        <textarea
+          id="medicalHistory"
+          placeholder="Write any medical condition, surgery, allergies, etc..."
+          rows="5"
+        ></textarea>
+
+      </div>
+<!-- FAMILY CONTACT -->
+
+<div class="form-group">
+
+  <label>
+    Family Member Name *
+  </label>
+
+  <input
+    type="text"
+    id="familyMemberName"
+    placeholder="Enter family member name"
+  />
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Relationship *
+  </label>
+
+  <input
+    type="text"
+    id="familyMemberRelation"
+    placeholder="e.g. Father, Mother, Brother"
+  />
+
+</div>
+
+
+<div class="form-group">
+
+  <label>
+    Family Member Phone *
+  </label>
+
+  <input
+    type="tel"
+    id="familyMemberPhone"
+    placeholder="Enter family member phone number"
+  />
+
+</div>
+
+      <!-- SUBMIT -->
+
+      <button
+        class="form-submit"
+        onclick="submitDonor()"
+      >
+        Submit Donor Application →
+      </button>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- SCRIPTS -->
+
+  <script src="db.js"></script>
+
+  <script src="app.js"></script>
+
+<script>
+
+  let currentUser = null;
+
+
+  // =========================================
+  // INIT
+  // =========================================
+
+  async function init() {
+
+    currentUser = requireAuth();
+
+    if (!currentUser) return;
+
+    initNav();
+
+    // Check if user is already registered as a donor
+    const alreadyRegistered =
+      await checkExistingDonor();
+
+    // Only load the registration form
+    // if the user is NOT already a donor
+    if (!alreadyRegistered) {
+
+      loadHospitals();
+
+    }
+  }
+
+
+  // =========================================
+  // CHECK EXISTING DONOR
+  // =========================================
+
+  async function checkExistingDonor() {
+
+    try {
+
+      const donor =
+        await DB.getDonorByUserId(
+          currentUser.id
+        );
+
+
+      // =========================================
+      // DONOR ALREADY EXISTS
+      // =========================================
+
+      if (donor) {
+
+        const card =
+          document.querySelector('.auth-card');
+
+
+        card.innerHTML = `
+
+          <h1>
+            You're Already Registered
+          </h1>
+
+          <p class="subtitle">
+
+            You already have a donor registration
+            with OrgaLiv.
+
+          </p>
+
+
+          <div
+            style="
+              padding:20px;
+              margin:20px 0;
+              background:#f5f5f5;
+              border-radius:10px;
+            "
+          >
+
+            <strong>
+              Donor Status
+            </strong>
+
+            <p style="margin-top:8px;">
+
+              ${donor.status || 'Pending'}
+
+            </p>
+
+          </div>
+
+
+          <button
+            class="form-submit"
+            onclick="
+              window.location.href='dashboard.html'
+            "
+          >
+
+            Go To Dashboard →
+
+          </button>
+
+        `;
+
+
+        return true;
+      }
+
+
+      // =========================================
+      // NO DONOR RECORD
+      // =========================================
+
+      return false;
+
+
+    } catch (err) {
+
+      console.error(
+        'Donor check failed:',
+        err
+      );
+
+
+      /*
+       * IMPORTANT:
+       * If the API fails completely, we should
+       * NOT automatically assume the user is
+       * not a donor.
+       *
+       * Otherwise a server/API problem could
+       * accidentally allow duplicate registration.
+       */
+
+      const card =
+        document.querySelector('.auth-card');
+
+
+      card.innerHTML = `
+
+        <h1>
+          Unable To Check Donor Status
+        </h1>
+
+        <p class="subtitle">
+
+          We couldn't verify your donor
+          registration right now.
+
+        </p>
+
+
+        <button
+          class="form-submit"
+          onclick="location.reload()"
+        >
+
+          Try Again →
+
+        </button>
+
+      `;
+
+
+      return true;
+    }
+  }
+
+
+  // =========================================
+  // LOAD HOSPITALS
+  // =========================================
+
+  async function loadHospitals() {
+
+    const select =
+      document.getElementById('hospital');
+
+
+    try {
+
+      const hospitals =
+        await DB.getHospitals();
+
+
+      select.innerHTML = `
+
+        <option value="">
+          Select Hospital
+        </option>
+
+      `;
+
+
+      hospitals.forEach(h => {
+
+        select.innerHTML += `
+
+          <option value="${h.id}">
+
+            ${h.name}
+            (${h.city})
+
+          </option>
+
+        `;
+
+      });
+
+
+    } catch (err) {
+
+      console.error(err);
+
+
+      select.innerHTML = `
+
+        <option value="">
+          Failed to load hospitals
+        </option>
+
+      `;
+
+    }
+  }
+
+
+  // =========================================
+  // SUBMIT DONOR
+  // =========================================
+
+  async function submitDonor() {
+
+    const errEl =
+      document.getElementById('formError');
+
+    const successEl =
+      document.getElementById('formSuccess');
+
+
+    errEl.textContent = '';
+
+    errEl.classList.remove('show');
+
+    successEl.style.display =
+      'none';
+
+
+    const hospital_id =
+      document.getElementById('hospital').value;
+
+
+    const organs =
+      document.getElementById('organ').value;
+
+
+    const medical_history =
+      document.getElementById(
+        'medicalHistory'
+      ).value;
+
+const family_member_name =
+  document.getElementById(
+    'familyMemberName'
+  ).value.trim();
+
+const family_member_relation =
+  document.getElementById(
+    'familyMemberRelation'
+  ).value.trim();
+
+const family_member_phone =
+  document.getElementById(
+    'familyMemberPhone'
+  ).value.trim();
+    // =========================================
+    // VALIDATION
+    // =========================================
+
+    if (!hospital_id || !organs) {
+
+      errEl.textContent =
+        'Please fill all required fields';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+    // =========================================
+    // DONOR DATA
+    // =========================================
+
+    const data = {
+
+      user_id:
+        currentUser.id,
+
+      hospital_id,
+
+      name:
+        currentUser.name,
+
+      age:
+        currentUser.age,
+
+      phone:
+        currentUser.phone,
+
+      email:
+        currentUser.email,
+
+      blood_group:
+        currentUser.bloodGroup,
+
+      city:
+        currentUser.city,
+
+      medical_history,
+
+      organs,
+
+family_member_name,
+
+family_member_relation,
+
+family_member_phone
+
+    };
+
+
+    // =========================================
+    // SUBMIT
+    // =========================================
+
+    try {
+
+      const result =
+        await DB.addDonor(data);
+
+
+      if (result.success) {
+
+        successEl.style.display =
+          'block';
+
+
+        showToast(
+          'Donor Registered Successfully'
+        );
+
+
+        setTimeout(() => {
+
+          window.location.href =
+            'dashboard.html';
+
+        }, 1500);
+
+
+      } else {
+
+        errEl.textContent =
+          result.message ||
+          'Registration failed';
+
+        errEl.classList.add('show');
+
+      }
+
+
+    } catch (err) {
+
+      console.error(err);
+
+
+      errEl.textContent =
+        'Server error';
+
+      errEl.classList.add('show');
+
+    }
+
+  }
+
+
+  // =========================================
+  // START
+  // =========================================
+
+  init();
+
+</script>
+</body>
+
+</html>

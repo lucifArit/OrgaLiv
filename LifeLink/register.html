@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Register — OrgaLiv</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+<link rel="stylesheet" href="style.css"/>
+</head>
+
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+
+    <a href="index.html" class="logo">
+      Orga<span>Liv</span>
+    </a>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn-ghost">
+        Log In
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+
+<div class="auth-page" style="align-items:flex-start; padding-top:60px;">
+
+  <div class="auth-card" style="max-width:560px;">
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+      Join OrgaLiv — as a donor, recipient, or hospital
+    </p>
+
+
+    <div class="type-tabs">
+
+      <button
+        class="type-tab active"
+        onclick="setType('user')"
+      >
+        👤 User (Donor/Recipient)
+      </button>
+
+      <button
+        class="type-tab"
+        onclick="setType('hospital')"
+      >
+        🏥 Hospital Authority
+      </button>
+
+    </div>
+
+
+    <div id="formError" class="form-error"></div>
+
+
+    <!-- =========================================
+         USER FORM
+    ========================================== -->
+
+    <div id="userForm">
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>Full Name *</label>
+
+          <input
+            type="text"
+            id="uName"
+            placeholder="Ravi Sharma"
+          />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Age *</label>
+
+          <input
+            type="number"
+            id="uAge"
+            placeholder="25"
+            min="18"
+            max="70"
+          />
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Email Address *</label>
+
+        <input
+          type="email"
+          id="uEmail"
+          placeholder="you@example.com"
+        />
+
+      </div>
+
+
+      <!-- =========================================
+           USER PHONE NUMBER
+           EXACTLY 10 DIGITS
+      ========================================== -->
+
+      <div class="form-group">
+
+        <label>Phone Number *</label>
+
+        <input
+          type="text"
+          id="uPhone"
+          placeholder="9876543210"
+          inputmode="numeric"
+          autocomplete="tel"
+          maxlength="10"
+        />
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>City *</label>
+
+          <input
+            type="text"
+            id="uCity"
+            placeholder="Delhi"
+          />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Blood Group *</label>
+
+          <select id="uBlood">
+
+            <option value="">Select</option>
+
+            <option>O+</option>
+            <option>O-</option>
+
+            <option>A+</option>
+            <option>A-</option>
+
+            <option>B+</option>
+            <option>B-</option>
+
+            <option>AB+</option>
+            <option>AB-</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Password *</label>
+
+        <input
+          type="password"
+          id="uPass"
+          placeholder="Min 6 characters"
+        />
+
+      </div>
+
+    </div>
+
+
+
+    <!-- =========================================
+         HOSPITAL FORM
+    ========================================== -->
+
+    <div
+      id="hospitalForm"
+      style="display:none;"
+    >
+
+      <div class="form-group">
+
+        <label>Hospital Name *</label>
+
+        <input
+          type="text"
+          id="hName"
+          placeholder="City Medical Hospital"
+        />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Email Address *</label>
+
+        <input
+          type="email"
+          id="hEmail"
+          placeholder="admin@hospital.in"
+        />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Phone Number *</label>
+
+        <input
+          type="tel"
+          id="hPhone"
+          placeholder="011-12345678"
+        />
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>City *</label>
+
+          <input
+            type="text"
+            id="hCity"
+            placeholder="Delhi"
+          />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>Password *</label>
+
+          <input
+            type="password"
+            id="hPass"
+            placeholder="Min 6 characters"
+          />
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Full Address *</label>
+
+        <input
+          type="text"
+          id="hAddress"
+          placeholder="Street, Area, City - Pincode"
+        />
+
+      </div>
+
+      <div class="form-group">
+
+  <label>Hospital Location Link *</label>
+
+  <input
+    type="url"
+    id="hLocationLink"
+    placeholder="Paste the Google Maps location link"
+  />
+
+</div>
+
+      <div
+        class="form-group"
+        style="display:flex; align-items:center; gap:8px;"
+      >
+
+        <input
+          type="checkbox"
+          id="hCollect"
+          checked
+          style="accent-color:var(--red); width:16px; height:16px;"
+        />
+
+        <label
+          for="hCollect"
+          style="font-size:0.85rem; font-weight:400; cursor:pointer;"
+        >
+          This hospital can collect donated organs
+        </label>
+
+      </div>
+
+    </div>
+
+
+
+    <button
+      class="form-submit"
+      onclick="doRegister()"
+    >
+      Create Account →
+    </button>
+
+
+    <p class="form-footer">
+
+      Already have an account?
+
+      <a href="login.html">
+        Log in
+      </a>
+
+    </p>
+
+  </div>
+
+</div>
+
+
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+
+
+<script>
+
+/* =========================================
+   REDIRECT IF ALREADY LOGGED IN
+========================================= */
+
+if (DB.getCurrentUser()) {
+
+  window.location.href = 'dashboard.html';
+
+}
+
+
+
+/* =========================================
+   CURRENT ACCOUNT TYPE
+========================================= */
+
+let currentType = 'user';
+
+
+
+/* =========================================
+   USER PHONE NUMBER RESTRICTION
+========================================= */
+
+const userPhoneInput =
+  document.getElementById('uPhone');
+
+
+userPhoneInput.addEventListener(
+  'input',
+  function () {
+
+    /*
+      Remove everything except numbers
+      and keep maximum 10 digits.
+    */
+
+    this.value =
+      this.value
+        .replace(/[^0-9]/g, '')
+        .substring(0, 10);
+
+  }
+);
+
+
+
+/* =========================================
+   CHECK URL PARAMETER
+========================================= */
+
+const params =
+  new URLSearchParams(
+    window.location.search
+  );
+
+
+if (
+  params.get('type') === 'hospital'
+) {
+
+  setType('hospital');
+
+}
+
+
+
+/* =========================================
+   SWITCH FORM TYPE
+========================================= */
+
+function setType(type) {
+
+  currentType = type;
+
+
+  /*
+    ACTIVE TAB
+  */
+
+  document
+    .querySelectorAll('.type-tab')
+    .forEach((tab, i) => {
+
+      tab.classList.toggle(
+
+        'active',
+
+        (i === 0 && type === 'user') ||
+
+        (i === 1 && type === 'hospital')
+
+      );
+
+    });
+
+
+  /*
+    SHOW / HIDE FORMS
+  */
+
+  document.getElementById(
+    'userForm'
+  ).style.display =
+
+    type === 'user'
+      ? ''
+      : 'none';
+
+
+  document.getElementById(
+    'hospitalForm'
+  ).style.display =
+
+    type === 'hospital'
+      ? ''
+      : 'none';
+
+}
+
+
+
+/* =========================================
+   REGISTER
+========================================= */
+
+async function doRegister() {
+
+  const errEl =
+    document.getElementById(
+      'formError'
+    );
+
+
+  errEl.classList.remove('show');
+
+  errEl.textContent = '';
+
+
+  let result;
+
+
+
+  /* =========================================
+     USER REGISTER
+  ========================================== */
+
+  if (currentType === 'user') {
+
+
+    const name =
+      document.getElementById(
+        'uName'
+      ).value.trim();
+
+
+    const age =
+      document.getElementById(
+        'uAge'
+      ).value;
+
+
+    const email =
+      document.getElementById(
+        'uEmail'
+      ).value.trim();
+
+
+    const phone =
+      document.getElementById(
+        'uPhone'
+      ).value.trim();
+
+
+    const city =
+      document.getElementById(
+        'uCity'
+      ).value.trim();
+
+
+    const blood =
+      document.getElementById(
+        'uBlood'
+      ).value;
+
+
+    const pass =
+      document.getElementById(
+        'uPass'
+      ).value;
+
+
+
+    /* =========================================
+       REQUIRED FIELD VALIDATION
+    ========================================== */
+
+    if (
+
+      !name ||
+      !age ||
+      !email ||
+      !phone ||
+      !city ||
+      !blood ||
+      !pass
+
+    ) {
+
+      errEl.textContent =
+        'Please fill all fields';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+
+    /* =========================================
+       PHONE VALIDATION
+       EXACTLY 10 DIGITS
+    ========================================== */
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+
+      errEl.textContent =
+        'Phone number must be exactly 10 digits';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+
+    /* =========================================
+       PASSWORD VALIDATION
+    ========================================== */
+
+    if (pass.length < 6) {
+
+      errEl.textContent =
+        'Password must be at least 6 characters';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+
+    try {
+
+
+      /* =========================================
+         MYSQL API
+      ========================================== */
+
+      result =
+        await DB.register({
+
+          name,
+
+          age:
+            parseInt(age),
+
+          email,
+
+          phone,
+
+          city,
+
+          blood_group:
+            blood,
+
+          password:
+            pass,
+
+          type:
+            'user'
+
+        });
+
+
+
+      /* =========================================
+         SUCCESS
+      ========================================== */
+
+      if (result.success) {
+
+
+        showToast(
+          'Registration successful!',
+          'success'
+        );
+
+
+
+        /* =========================================
+           CHECK REDIRECT PURPOSE
+        ========================================== */
+
+        const redirect =
+          new URLSearchParams(
+            window.location.search
+          ).get('redirect');
+
+
+
+        setTimeout(() => {
+
+
+          /* =========================================
+             DONOR REGISTRATION FLOW
+          ========================================== */
+
+          if (redirect === 'donor') {
+
+            window.location.href =
+              'login.html?redirect=donor';
+
+            return;
+
+          }
+
+
+
+          /* =========================================
+             NORMAL REGISTRATION
+          ========================================== */
+
+          window.location.href =
+            'dashboard.html';
+
+
+        }, 1200);
+
+
+      }
+
+
+      else {
+
+        errEl.textContent =
+
+          result.message ||
+
+          result.error ||
+
+          'Registration failed';
+
+        errEl.classList.add('show');
+
+      }
+
+
+    }
+
+    catch (err) {
+
+      console.log(err);
+
+      errEl.textContent =
+        'Server connection failed';
+
+      errEl.classList.add('show');
+
+    }
+
+  }
+
+
+
+  /* =========================================
+     HOSPITAL REGISTER
+  ========================================== */
+
+  else {
+
+
+    const name =
+      document.getElementById(
+        'hName'
+      ).value.trim();
+
+
+    const email =
+      document.getElementById(
+        'hEmail'
+      ).value.trim();
+
+
+    const phone =
+      document.getElementById(
+        'hPhone'
+      ).value.trim();
+
+
+    const city =
+      document.getElementById(
+        'hCity'
+      ).value.trim();
+
+
+    const pass =
+      document.getElementById(
+        'hPass'
+      ).value;
+
+
+    const address =
+      document.getElementById(
+        'hAddress'
+      ).value.trim();
+
+    const locationLink =
+  document.getElementById(
+    'hLocationLink'
+  ).value.trim();
+
+    const canCollect =
+      document.getElementById(
+        'hCollect'
+      ).checked;
+
+
+
+    /* =========================================
+       REQUIRED FIELD VALIDATION
+    ========================================== */
+
+    if (
+
+      !name ||
+      !email ||
+      !phone ||
+      !city ||
+      !pass ||
+      !address ||
+       !locationLink
+
+    ) {
+
+      errEl.textContent =
+        'Please fill all fields';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+
+    /* =========================================
+       PASSWORD VALIDATION
+    ========================================== */
+
+    if (pass.length < 6) {
+
+      errEl.textContent =
+        'Password must be at least 6 characters';
+
+      errEl.classList.add('show');
+
+      return;
+
+    }
+
+
+
+    try {
+
+
+      /* =========================================
+         MYSQL API
+      ========================================== */
+
+      result =
+        await DB.registerHospital({
+
+          name,
+
+          email,
+
+          phone,
+
+          city,
+
+          address,
+          location_link:
+            locationLink,
+          password:
+            pass,
+
+          description:
+            'Organ Donation Hospital',
+
+          verified:
+            1,
+
+          can_collect:
+            canCollect ? 1 : 0
+
+        });
+
+
+
+      /* =========================================
+         SUCCESS
+      ========================================== */
+
+      if (result.success) {
+
+        showToast(
+          'Hospital registered successfully!',
+          'success'
+        );
+
+
+        setTimeout(() => {
+
+          window.location.href =
+            'login.html';
+
+        }, 1200);
+
+      }
+
+
+      else {
+
+        errEl.textContent =
+
+          result.message ||
+
+          result.error ||
+
+          'Hospital registration failed';
+
+        errEl.classList.add('show');
+
+      }
+
+
+    }
+
+    catch (err) {
+
+      console.log(err);
+
+      errEl.textContent =
+        'Server connection failed';
+
+      errEl.classList.add('show');
+
+    }
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>

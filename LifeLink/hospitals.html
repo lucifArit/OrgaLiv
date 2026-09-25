@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Hospitals — OrgaLiv</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <nav class="nav" id="mainNav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">Orga<span>Liv</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="hospitals.html" class="active">Hospitals</a>
+        <a href="find-organ.html">Find Organ</a>
+        <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <div id="navGuest"><a href="login.html" class="btn-ghost">Log In</a><a href="register.html"
+            class="btn-primary">Register</a></div>
+        <div id="navUser" style="display:none"><span class="user-greeting" id="userGreeting"></span><button
+            class="btn-ghost" onclick="logout()">Log Out</button></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="PageTitle">Partner Hospitals</span>
+      <p>Certified hospitals that can collect and manage organ donations</p>
+    </div>
+  </div>
+
+  <div class="search-bar">
+      
+    <div class="search-field">
+      <label>City / Location</label>
+      <input type="text" id="searchCity" placeholder="e.g. Delhi, Mumbai, Chennai" />
+    </div>
+    <button class="search-btn" onclick="searchHospitals()">Search Hospitals</button>
+    <button class="search-btn" style="background:var(--surface);color:var(--ink);border:1px solid var(--border);"
+      onclick="clearSearch()">Show All</button>
+  </div>
+
+  <div style="max-width:1200px; margin:0 auto; padding:0 24px 80px;">
+    <div id="resultsInfo" style="margin-bottom:16px; color:var(--muted); font-size:0.875rem;"></div>
+    <div class="hospitals-grid" id="hospitalsGrid"></div>
+  </div>
+
+  <!-- DONOR FORM MODAL -->
+  <div id="donorModal" class="request-modal" style="display:none;">
+    <div class="request-modal-card">
+      <h2>Donor Pledge Form</h2>
+      <p class="modal-sub" id="modalHospitalName"></p>
+      <div id="donorFormError" class="form-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="dName" /></div>
+        <div class="form-group"><label>Age *</label><input type="number" id="dAge" min="18" max="70" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone *</label><input type="tel" id="dPhone" /></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="dEmail" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Blood Group *</label>
+          <select id="dBlood">
+            <option value="">Select</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>City *</label><input type="text" id="dCity" /></div>
+      </div>
+      <div class="form-group">
+        <label>Organs willing to donate *</label>
+        <div class="organ-checklist">
+          <label class="organ-check"><input type="checkbox" value="Eyes" /> Eyes</label>
+          <label class="organ-check"><input type="checkbox" value="Kidney" /> Kidney</label>
+          <label class="organ-check"><input type="checkbox" value="Liver" /> Liver</label>
+          <label class="organ-check"><input type="checkbox" value="Heart" /> Heart</label>
+          <label class="organ-check"><input type="checkbox" value="Lung" /> Lung</label>
+          <label class="organ-check"><input type="checkbox" value="Cornea" /> Cornea</label>
+          <label class="organ-check"><input type="checkbox" value="Pancreas" /> Pancreas</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Any medical conditions (optional)</label>
+        <textarea id="dMedical" placeholder="List any known medical conditions or medications..."></textarea>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="form-submit" style="flex:1;" onclick="submitDonorForm()">Submit Pledge →</button>
+        <button class="btn-ghost" style="padding:13px 20px;" onclick="closeDonorModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo">Orga<span>Liv</span></div>
+        <p>Connecting donors, hospitals, and recipients to save lives across India.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="hospitals.html">Find Hospitals</a>
+          <a href="find-organ.html">Find Organs</a>
+          <a href="register.html">Register</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Hospitals</h4>
+          <a href="register.html?type=hospital">Hospital Registration</a>
+          <a href="dashboard.html">Hospital Dashboard</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 OrgaLiv — College Project. Built to save lives.</p>
+    </div>
+  </div>
+</footer>
+  
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+  <script src="notificationManager.js"></script>
+  <script>
+
+    // =========================================
+    // INIT NAVBAR
+    // =========================================
+
+    initNav();
+
+
+    // =========================================
+    // GLOBAL VARIABLES
+    // =========================================
+
+    let selectedHospitalId = null;
+
+    let allHospitals = [];
+
+
+    // =========================================
+    // RENDER HOSPITALS
+    // =========================================
+
+    async function renderHospitals(hospitals) {
+
+      const grid =
+        document.getElementById(
+          'hospitalsGrid'
+        );
+
+      const info =
+        document.getElementById(
+          'resultsInfo'
+        );
+
+
+      info.textContent = `
+
+    ${hospitals.length}
+
+    hospital${hospitals.length !== 1 ? 's' : ''}
+
+    found
+  `;
+
+
+      // EMPTY STATE
+
+      if (hospitals.length === 0) {
+
+        grid.innerHTML = `
+
+      <div class="empty-state"
+           style="grid-column:1/-1">
+
+        <div class="empty-icon">
+          🏥
+        </div>
+
+        <h3>
+          No hospitals found
+        </h3>
+
+        <p>
+          Try another city
+        </p>
+
+      </div>
+    `;
+
+        return;
+      }
+
+
+      let html = '';
+
+
+      // HOSPITAL LOOP
+
+      hospitals.forEach(hospital => {
+
+        html += `
+
+      <div class="hospital-card">
+
+        ${hospital.verified == 1
+
+            ? `
+
+            <div class="hospital-verified">
+              ✓ Verified
+            </div>
+
+          `
+
+            : ''
+          }
+
+
+        <div class="hospital-name">
+
+          ${hospital.name}
+
+        </div>
+
+
+        
+
+        <div class="hospital-inner-card">
+
+          <div class="hospital-meta">
+
+            <div class="hospital-meta-item">
+
+              📞 ${hospital.phone}
+
+            </div>
+
+
+            <div class="hospital-meta-item">
+
+              ✉️ ${hospital.email}
+
+            </div>
+
+
+            <div class="hospital-meta-item">
+
+              🏠 ${hospital.address}
+
+            </div>
+
+          </div>
+
+          <div class="hospital-city">
+  <div>📍</div>
+
+  ${
+    hospital.location_link
+      ? `<a
+          href="${hospital.location_link}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hospital-direction"
+        >
+          Direction
+        </a>`
+      : ''
+  }
+</div>
+          
+
+        </div>
+
+        
+
+        <div class="hospital-footer">
+
+          ${hospital.can_collect == 1
+
+            ? `
+
+              <button
+                class="btn-primary"
+                style="
+                  font-size:0.85rem;
+                  padding:10px 18px;
+                "
+
+                onclick="openDonorForm('${hospital.id}')"
+              >
+
+                Donate Here →
+
+              </button>
+
+            `
+
+            : `
+
+              <span class="badge pending">
+
+                Not Collecting
+
+              </span>
+
+            `
+          }
+
+        </div>
+
+      </div>
+    `;
+      });
+
+
+      grid.innerHTML = html;
+    }
+
+
+
+    // =========================================
+    // SEARCH HOSPITALS
+    // =========================================
+
+    async function searchHospitals() {
+
+      const city =
+        document.getElementById(
+          'searchCity'
+        ).value.trim();
+
+
+      try {
+
+        const hospitals = city
+
+          ? await DB.getHospitals(city)
+
+          : allHospitals;
+
+
+        renderHospitals(hospitals);
+
+      }
+
+      catch (err) {
+
+        console.log(err);
+
+        showToast(
+          'Failed to search hospitals',
+          'error'
+        );
+      }
+    }
+
+
+
+    // =========================================
+    // CLEAR SEARCH
+    // =========================================
+
+    async function clearSearch() {
+
+      document.getElementById(
+        'searchCity'
+      ).value = '';
+
+      renderHospitals(allHospitals);
+    }
+
+
+
+    // =========================================
+    // OPEN DONOR FORM
+    // =========================================
+
+    async function openDonorForm(hospitalId) {
+
+      const user =
+        DB.getCurrentUser();
+
+
+      // LOGIN CHECK
+
+      if (!user || user.type === 'hospital') {
+
+        if (
+
+          confirm(
+            'Please login as user to donate organs'
+          )
+
+        ) {
+
+          window.location.href =
+            'login.html?redirect=hospitals.html';
+        }
+
+        return;
+      }
+
+
+      selectedHospitalId =
+        hospitalId;
+
+
+      // GET HOSPITAL
+
+      const hospital =
+        allHospitals.find(
+
+          h => h.id == hospitalId
+        );
+
+
+      document.getElementById(
+        'modalHospitalName'
+      ).textContent =
+
+        '🏥 Registering with: ' +
+
+        hospital.name +
+
+        ', ' +
+
+        hospital.city;
+
+
+      // AUTO FILL USER DATA
+
+      document.getElementById('dName')
+        .value = user.name || '';
+
+      document.getElementById('dAge')
+        .value = user.age || '';
+
+      document.getElementById('dPhone')
+        .value = user.phone || '';
+
+      document.getElementById('dEmail')
+        .value = user.email || '';
+
+      document.getElementById('dBlood')
+        .value = user.bloodGroup || '';
+
+      document.getElementById('dCity')
+        .value = user.city || '';
+
+
+      // OPEN MODAL
+
+      document.getElementById(
+        'donorModal'
+      ).style.display = 'flex';
+    }
+
+
+
+    // =========================================
+    // CLOSE DONOR MODAL
+    // =========================================
+
+    function closeDonorModal() {
+
+      document.getElementById(
+        'donorModal'
+      ).style.display = 'none';
+    }
+
+
+
+    // =========================================
+    // SUBMIT DONOR FORM
+    // =========================================
+
+    async function submitDonorForm() {
+
+      const errEl =
+        document.getElementById(
+          'donorFormError'
+        );
+
+      errEl.classList.remove('show');
+
+
+      // VALUES
+
+      const name =
+        document.getElementById('dName')
+          .value.trim();
+
+      const age =
+        document.getElementById('dAge')
+          .value;
+
+      const phone =
+        document.getElementById('dPhone')
+          .value.trim();
+
+      const email =
+        document.getElementById('dEmail')
+          .value.trim();
+
+      const blood =
+        document.getElementById('dBlood')
+          .value;
+
+      const city =
+        document.getElementById('dCity')
+          .value.trim();
+
+      const medical =
+        document.getElementById('dMedical')
+          .value.trim();
+
+
+      // ORGANS
+
+      const organs = [
+
+        ...document.querySelectorAll(
+          '.organ-check input:checked'
+        )
+
+      ].map(i => i.value);
+
+
+      // VALIDATION
+
+      if (
+        !name ||
+        !age ||
+        !phone ||
+        !email ||
+        !blood ||
+        !city
+      ) {
+
+        errEl.textContent =
+          'Please fill all required fields';
+
+        errEl.classList.add('show');
+
+        return;
+      }
+
+
+      if (organs.length === 0) {
+
+        errEl.textContent =
+          'Select at least one organ';
+
+        errEl.classList.add('show');
+
+        return;
+      }
+
+
+      const user =
+        DB.getCurrentUser();
+
+
+      // FINAL DATA
+
+      const donorData = {
+
+        user_id:
+          user.id,
+
+        hospital_id:
+          selectedHospitalId,
+
+        name,
+
+        age:
+          parseInt(age),
+
+        phone,
+
+        email,
+
+        blood_group:
+          blood,
+
+        city,
+
+        medical_history:
+          medical,
+
+        organs:
+          organs.join(', ')
+      };
+
+
+      try {
+
+        const result =
+          await DB.addDonor(
+            donorData
+          );
+
+
+        if (result.success) {
+
+          closeDonorModal();
+
+          showToast(
+            'Donor pledge submitted successfully!',
+            'success'
+          );
+
+
+          setTimeout(() => {
+
+            window.location.href =
+              'dashboard.html';
+
+          }, 1200);
+
+        }
+
+        else {
+
+          errEl.textContent =
+            result.message ||
+            'Failed to submit donor form';
+
+          errEl.classList.add('show');
+        }
+
+      }
+
+      catch (err) {
+
+        console.log(err);
+
+        errEl.textContent =
+          'Server error';
+
+        errEl.classList.add('show');
+      }
+    }
+
+
+
+    // =========================================
+    // ENTER KEY SEARCH
+    // =========================================
+
+    document.getElementById(
+      'searchCity'
+    ).addEventListener('keydown', e => {
+
+      if (e.key === 'Enter') {
+
+        searchHospitals();
+      }
+    });
+
+
+
+    // =========================================
+    // LOAD PAGE
+    // =========================================
+
+    async function loadPage() {
+
+      try {
+
+        const response =
+          await DB.getHospitals();
+
+        allHospitals =
+
+          Array.isArray(response)
+
+            ? response
+
+            : response.hospitals || [];
+
+        console.log(
+          "Loaded hospitals:",
+          allHospitals
+        );
+
+        renderHospitals(
+          allHospitals
+        );
+
+      }
+
+      catch (err) {
+
+        console.log(err);
+
+        showToast(
+          'Failed to load hospitals',
+          'error'
+        );
+      }
+    }
+    //loadHomePage();
+
+    checkGlobalNotifications();
+
+    setInterval(
+
+      checkGlobalNotifications,
+
+      15000
+    );
+    // START PAGE
+
+    loadPage();
+
+  </script>
+</body>
+
+</html>

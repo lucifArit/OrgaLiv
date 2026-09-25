@@ -1,0 +1,926 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Find Organ — OrgaLiv</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav class="nav" id="mainNav"><div class="nav-inner">
+  <a href="index.html" class="logo">Orga<span>Liv</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="hospitals.html">Hospitals</a>
+    <a href="find-organ.html" class="active">Find Organ</a>
+    <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
+  </div>
+  <div class="nav-actions">
+    <div id="navGuest"><a href="login.html" class="btn-ghost">Log In</a><a href="register.html" class="btn-primary">Register</a></div>
+    <div id="navUser" style="display:none"><span class="user-greeting" id="userGreeting"></span><button class="btn-ghost" onclick="logout()">Log Out</button></div>
+  </div>
+</div></nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="PageTitle">Find Available Organs</span>
+    <p>Search live organ inventory across all partner hospitals</p>
+  </div>
+</div>
+
+<div class="search-bar">
+  <div class="search-field">
+    <label>City / Location</label>
+    <input type="text" id="filterCity" placeholder="e.g. Delhi, Mumbai..."/>
+  </div>
+  <div class="search-field">
+    <label>Organ Type</label>
+    <select id="filterType">
+      <option value="">All Organs</option>
+      <option>Eyes</option>
+      <option>Kidney</option><option>Liver</option><option>Heart</option>
+      <option>Lung</option><option>Cornea</option><option>Pancreas</option>
+    </select>
+  </div>
+  <div class="search-field">
+    <label>Blood Group</label>
+    <select id="filterBlood">
+      <option value="">Any</option>
+      <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+    </select>
+  </div>
+  <button class="search-btn" onclick="applyFilters()">Search</button>
+  <button class="search-btn" style="background:var(--surface);color:var(--ink);border:1px solid var(--border);" onclick="clearFilters()">Reset</button>
+</div>
+
+<div style="max-width:1400px; margin:0 auto; padding:0 24px 80px;">
+  <div id="resultsInfo" style="margin:16px 0; color:var(--muted); font-size:0.875rem;"></div>
+  <div class="organs-page-grid" id="organsGrid"></div>
+</div>
+
+<!-- REQUEST MODAL -->
+<div id="requestModal" class="request-modal" style="display:none;">
+  <div class="request-modal-card" style="position:relative;">
+    <button class="modal-close" onclick="closeRequestModal()">✕</button>
+    <h2>Request this Organ</h2>
+    <p class="modal-sub" id="requestOrganInfo"></p>
+    <div id="requestError" class="form-error"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Patient Name *</label><input type="text" id="rName"/></div>
+      <div class="form-group"><label>Patient Age *</label><input type="number" id="rAge"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Contact Phone *</label><input type="tel" id="rPhone"/></div>
+      <div class="form-group"><label>Contact Email *</label><input type="email" id="rEmail"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Patient Blood Group *</label>
+        <select id="rBlood">
+          <option value="">Select</option>
+          <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Urgency Level *</label>
+        <select id="rUrgency">
+          <option value="critical">🔴 Critical (Hours)</option>
+          <option value="urgent">🟡 Urgent (Days)</option>
+          <option value="scheduled">🟢 Scheduled (Weeks)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Doctor / Hospital Referral *</label>
+      <input type="text" id="rDoctor" placeholder="Dr. Name, Hospital Name"/>
+    </div>
+    <div class="form-group">
+      <label>Medical Details *</label>
+      <textarea id="rMedical" placeholder="Describe patient's condition, why this organ is needed, current treatment..."></textarea>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:8px;">
+      <button class="form-submit" style="flex:1;" onclick="submitRequest()">Submit Request →</button>
+      <button class="btn-ghost" style="padding:13px 20px;" onclick="closeRequestModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo">Orga<span>Liv</span></div>
+        <p>Connecting donors, hospitals, and recipients to save lives across India.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="hospitals.html">Find Hospitals</a>
+          <a href="find-organ.html">Find Organs</a>
+          <a href="register.html">Register</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Hospitals</h4>
+          <a href="register.html?type=hospital">Hospital Registration</a>
+          <a href="dashboard.html">Hospital Dashboard</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 OrgaLiv — College Project. Built to save lives.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script src="notificationManager.js"></script>
+<script>
+
+initNav();
+
+let selectedOrganId = null;
+
+
+// =========================================
+// ORGAN EMOJI
+// =========================================
+
+function organEmoji(type) {
+
+  type = type.toLowerCase();
+
+  if (type.includes('heart')) return '❤️';
+
+  if (type.includes('kidney')) return '🫘';
+
+  if (type.includes('lung')) return '🫁';
+
+  if (type.includes('eye')) return '👁️';
+
+  return '🫀';
+}
+
+
+// =========================================
+// URGENCY TAG
+// =========================================
+
+function getUrgencyTag(hours) {
+
+  hours = parseInt(hours);
+
+  if (hours <= 8) {
+
+    return `
+      <span class="urgency-tag urgency-critical">
+        🔴 Critical — ${hours}h
+      </span>
+    `;
+  }
+
+  if (hours <= 36) {
+
+    return `
+      <span class="urgency-tag urgency-soon">
+        🟡 Urgent — ${hours}h
+      </span>
+    `;
+  }
+
+  return `
+    <span class="urgency-tag urgency-stable">
+      🟢 Stable
+    </span>
+  `;
+}
+
+
+// =========================================
+// RENDER ORGANS
+// =========================================
+
+async function renderOrgans(organs) {
+
+  const grid =
+    document.getElementById('organsGrid');
+
+  const info =
+    document.getElementById('resultsInfo');
+
+
+  // SAFETY FIX
+
+  if (!Array.isArray(organs)) {
+    console.log(organs);
+    organs = [];
+  }
+
+
+  // RESULTS INFO
+
+  info.textContent = `
+    ${organs.length}
+    organ${organs.length !== 1 ? 's' : ''}
+    available
+  `;
+
+
+  // EMPTY STATE
+
+  if (organs.length === 0) {
+
+    grid.innerHTML = `
+
+      <div
+        class="empty-state"
+        style="grid-column:1/-1"
+      >
+
+        <div class="empty-icon">
+          🫀
+        </div>
+
+        <h3>
+          No organs found
+        </h3>
+
+        <p>
+          Try another search criteria
+        </p>
+
+      </div>
+
+    `;
+
+    return;
+  }
+
+
+  // CLEAR OLD RESULTS
+
+  grid.innerHTML = '';
+
+
+  // CREATE ORGAN CARDS
+
+  for (const organ of organs) {
+
+    const requestStatus =
+      await checkExistingOrganRequest(
+        organ.id
+      );
+
+
+    const alreadyRequested =
+      requestStatus.requested === true;
+
+
+    const hospital =
+      await DB.getHospitalById(
+        organ.hospital_id
+      );
+
+
+    grid.innerHTML += `
+
+      <div class="organ-detail-card">
+
+        <div class="organ-header">
+
+          <div class="organ-type-icon">
+            ${organEmoji(organ.type)}
+          </div>
+
+          <div>
+
+            <div class="organ-type-name">
+              ${organ.type}
+            </div>
+
+            <div class="organ-type-hospital">
+              ${
+                hospital
+                  ? hospital.name
+                  : 'Unknown Hospital'
+              }
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="organ-detail-row">
+
+          <span class="label">
+            Blood Group
+          </span>
+
+          <span class="value">
+            ${organ.blood_group}
+          </span>
+
+        </div>
+
+
+        <div class="organ-detail-row">
+
+          <span class="label">
+            Donor Age
+          </span>
+
+          <span class="value">
+            ${organ.donor_age} years
+          </span>
+
+        </div>
+
+
+        <div class="organ-detail-row">
+
+          <span class="label">
+            Viability
+          </span>
+
+          <span class="value">
+            ${getUrgencyTag(
+              organ.viability_hours
+            )}
+          </span>
+
+        </div>
+
+
+        <div class="organ-detail-row">
+
+          <span class="label">
+            Status
+          </span>
+
+          <span class="value">
+            ${organ.status}
+          </span>
+
+        </div>
+
+
+        <button
+          class="btn-primary"
+          style="
+            width:100%;
+            margin-top:8px;
+            ${
+              alreadyRequested
+                ? 'opacity:0.6; cursor:not-allowed;'
+                : ''
+            }
+          "
+
+          ${
+            alreadyRequested
+              ? 'disabled'
+              : `onclick="confirmOrganRequest('${organ.id}')"`
+          }
+        >
+
+          ${
+            alreadyRequested
+              ? '✓ Requested'
+              : 'Request This Organ →'
+          }
+
+        </button>
+
+
+      </div>
+
+    `;
+  }
+}
+
+// =========================================
+// APPLY FILTERS
+// =========================================
+
+async function applyFilters() {
+
+  const city =
+    document.getElementById(
+      'filterCity'
+    ).value.toLowerCase();
+
+
+  const type =
+    document.getElementById(
+      'filterType'
+    ).value.toLowerCase();
+
+
+  const blood =
+    document.getElementById(
+      'filterBlood'
+    ).value;
+
+
+  const response =
+    await DB.getOrgans();
+
+
+  let organs =
+    response.organs || [];
+
+
+  organs = organs.filter(
+
+    o => o.status === 'available'
+  );
+
+
+  // TYPE FILTER
+
+  if (type) {
+
+    organs = organs.filter(
+
+      o => o.type.toLowerCase() === type
+    );
+  }
+
+
+  // BLOOD FILTER
+
+  if (blood) {
+
+    organs = organs.filter(
+
+      o => o.blood_group === blood
+    );
+  }
+
+
+  // CITY FILTER
+
+  if (city) {
+
+    const filtered = [];
+
+
+    for (const organ of organs) {
+
+      const hospital =
+        await DB.getHospitalById(
+          organ.hospital_id
+        );
+
+
+      if (
+
+        hospital &&
+
+        hospital.city
+          .toLowerCase()
+          .includes(city)
+
+      ) {
+
+        filtered.push(organ);
+      }
+    }
+
+    organs = filtered;
+  }
+
+
+  await renderOrgans(organs);
+}
+
+
+// =========================================
+// CLEAR FILTERS
+// =========================================
+
+async function clearFilters() {
+
+  document.getElementById(
+    'filterCity'
+  ).value = '';
+
+  document.getElementById(
+    'filterType'
+  ).value = '';
+
+  document.getElementById(
+    'filterBlood'
+  ).value = '';
+
+
+  loadPage();
+}
+
+// =========================================
+// CHECK EXISTING ORGAN REQUEST
+// =========================================
+
+async function checkExistingOrganRequest(organId) {
+
+  const user =
+    DB.getCurrentUser();
+
+  if (
+    !user ||
+    user.type === 'hospital'
+  ) {
+
+    return {
+      requested: false,
+      status: null
+    };
+
+  }
+
+
+  try {
+
+    const response =
+      await fetch(
+        'api/requests/checkRequest.php',
+        {
+          method: 'POST',
+
+          headers: {
+            'Content-Type':
+              'application/json'
+          },
+
+          body: JSON.stringify({
+
+            user_id:
+              user.id,
+
+            organ_id:
+              organId
+
+          })
+        }
+      );
+
+
+    const result =
+      await response.json();
+
+
+    return result;
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Check Existing Organ Request Error:',
+      error
+    );
+
+
+    return {
+      requested: false,
+      status: null
+    };
+
+  }
+
+}
+
+// =========================================
+// CONFIRM ORGAN REQUEST
+// =========================================
+
+async function confirmOrganRequest(organId) {
+
+  const confirmed =
+    confirm(
+      'Are you sure you want to request this organ?\n\n' +
+      'Please confirm that you want to submit an organ request.'
+    );
+
+
+  if (!confirmed) {
+
+    return;
+
+  }
+
+
+// User confirmed
+selectedOrganId = organId;
+await openRequest(organId);
+
+}
+
+// =========================================
+// REQUEST MODAL ACTIONS
+// =========================================
+
+function closeRequestModal() {
+
+  const modal =
+    document.getElementById('requestModal');
+
+  if (modal) {
+    modal.style.display = 'none';
+  }
+
+}
+
+async function submitRequest() {
+
+  if (!selectedOrganId) {
+    alert('Please select an organ first.');
+    return;
+  }
+
+  await openRequest(selectedOrganId);
+}
+
+
+// =========================================
+// REQUEST
+// =========================================
+
+async function openRequest(organId) {
+
+  // =========================================
+  // LOGIN CHECK
+  // =========================================
+
+  const user =
+    DB.getCurrentUser();
+
+  if (!user) {
+
+    alert(
+      'Please login first.'
+    );
+
+    window.location.href =
+      'login.html';
+
+    return;
+  }
+
+
+  // =========================================
+  // GET ORGAN
+  // =========================================
+
+  const organResponse =
+    await DB.getOrgans();
+
+  const organs =
+    organResponse.organs || [];
+
+  const organ =
+    organs.find(
+      o => o.id == organId
+    );
+
+  if (!organ) {
+
+    alert(
+      'Organ not found'
+    );
+
+    return;
+  }
+
+
+  // =========================================
+  // CHECK BLOOD GROUP MATCH
+  // =========================================
+
+  const bloodMatchResponse =
+    await fetch(
+      'api/requests/checkBloodMatch.php',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type':
+            'application/json'
+        },
+
+        body: JSON.stringify({
+
+          user_id:
+            user.id,
+
+          organ_id:
+            organ.id
+
+        })
+      }
+    );
+
+
+  const bloodMatch =
+    await bloodMatchResponse.json();
+
+
+  if (
+    !bloodMatch.success ||
+    !bloodMatch.matched
+  ) {
+
+    alert(
+      'This organ is not compatible with your blood group.\n\n' +
+      'Your blood group: ' +
+      (bloodMatch.user_blood_group || 'Unknown') +
+      '\n' +
+      'Organ blood group: ' +
+      (bloodMatch.organ_blood_group || 'Unknown')
+    );
+
+    return;
+  }
+
+
+  // =========================================
+  // REQUEST DATA
+  // =========================================
+
+  const requestData = {
+
+    organId:
+      organ.id,
+
+    organType:
+      organ.type,
+
+    hospitalId:
+      organ.hospital_id,
+
+    userId:
+      user.id,
+
+    patientName:
+      user.name,
+
+    patientAge:
+      user.age || 25,
+
+    phone:
+      user.phone || '',
+
+    email:
+      user.email,
+
+    bloodGroup:
+      user.bloodGroup || '',
+
+    urgency:
+      'High',
+
+    doctorRef:
+      'Pending',
+
+    medicalDetails:
+      'Organ transplant request'
+  };
+
+
+  console.log(requestData);
+
+
+  // =========================================
+  // SAVE REQUEST
+  // =========================================
+
+  const result =
+    await DB.addRequest(
+      requestData
+    );
+
+
+  console.log(result);
+
+
+  // =========================================
+  // RESPONSE
+  // =========================================
+
+  if (result.success) {
+
+    // =========================================
+    // UPDATE BUTTON IMMEDIATELY
+    // =========================================
+
+    const buttons =
+      document.querySelectorAll(
+        'button'
+      );
+
+    buttons.forEach(button => {
+
+      if (
+        button.getAttribute('onclick') ===
+        `confirmOrganRequest('${organId}')`
+      ) {
+
+        button.innerHTML =
+          '✓ Requested';
+
+        button.disabled =
+          true;
+
+        button.style.opacity =
+          '0.6';
+
+        button.style.cursor =
+          'not-allowed';
+
+        button.removeAttribute(
+          'onclick'
+        );
+      }
+
+    });
+
+
+    alert(
+      'Request submitted successfully!'
+    );
+
+  }
+
+  else {
+
+    alert(
+
+      result.message ||
+
+      'Request failed'
+
+    );
+  }
+}
+
+
+// =========================================
+// INITIAL LOAD
+// =========================================
+
+async function loadPage() {
+
+  const grid =
+    document.getElementById('organsGrid');
+
+  const info =
+    document.getElementById('resultsInfo');
+
+
+  // Initial Empty State
+
+  info.textContent = '';
+
+  grid.innerHTML = `
+
+    <div
+      class="empty-state"
+      style="grid-column:1/-1;"
+    >
+
+      <div class="empty-icon">
+        🫀
+      </div>
+
+      <h3>
+        Find Available Organs
+      </h3>
+
+      <p>
+        Select your search criteria and click Search
+      </p>
+
+    </div>
+
+  `;
+}
+// INITIALIZE PAGE
+
+loadPage();
+
+
+// GLOBAL NOTIFICATIONS
+
+checkGlobalNotifications();
+
+setInterval(
+  checkGlobalNotifications,
+  15000
+);
+</script>
+</body>
+</html>

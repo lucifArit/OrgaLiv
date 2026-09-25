@@ -1,0 +1,7687 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Dashboard — OrgaLiv</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboardStyle.css" />
+</head>
+
+<body>
+
+  <!-- =========================================
+       NAVIGATION
+  ========================================== -->
+
+  <nav class="nav" id="mainNav">
+
+    <div class="nav-inner">
+
+      <a href="index.html" class="logo">
+        Orga<span>Liv</span>
+      </a>
+
+      <div class="nav-links">
+
+        <a href="index.html">
+          Home
+        </a>
+
+        <a href="hospitals.html">
+          Hospitals
+        </a>
+
+        <a href="find-organ.html">
+          Find Organ
+        </a>
+
+        <a href="dashboard.html" class="active" id="dashLink">
+          Dashboard
+        </a>
+
+      </div>
+
+      <div class="nav-actions">
+
+        <div id="navGuest" style="display:none">
+
+          <a href="login.html" class="btn-ghost">
+            Log In
+          </a>
+
+          <a href="register.html" class="btn-primary">
+            Register
+          </a>
+
+        </div>
+
+        <div id="navUser">
+
+          <span class="user-greeting" id="userGreeting">
+          </span>
+
+          <button class="btn-ghost" onclick="logout()">
+            Log Out
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+
+  <!-- =========================================
+       DASHBOARD
+  ========================================== -->
+
+  <div class="dashboard-layout">
+
+    <aside class="dash-sidebar" id="sidebar">
+    </aside>
+
+    <main class="dash-main" id="dashMain">
+    </main>
+
+  </div>
+
+
+  <!-- =========================================
+       ADD ORGAN MODAL
+       EXISTING MANUAL ORGAN ENTRY
+  ========================================== -->
+
+  <div id="addOrganModal" class="request-modal" style="display:none;">
+
+    <div class="request-modal-card" style="position:relative;">
+
+      <button class="modal-close" onclick="closeOrganModal()">
+        ✕
+      </button>
+
+      <h2>
+        Add Organ to Inventory
+      </h2>
+
+      <p class="modal-sub">
+        Add a received organ to your public listing
+      </p>
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            Organ Type *
+          </label>
+
+          <select id="oType">
+
+            <option value="">
+              Select
+            </option>
+
+            <option>
+              Eyes
+            </option>   
+
+            <option>
+              Kidney
+            </option>
+
+            <option>
+              Liver
+            </option>
+
+            <option>
+              Heart
+            </option>
+
+            <option>
+              Lung
+            </option>
+
+            <option>
+              Cornea
+            </option>
+
+            <option>
+              Pancreas
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            Blood Group *
+          </label>
+
+          <select id="oBlood">
+
+            <option value="">
+              Select
+            </option>
+
+            <option>
+              O+
+            </option>
+
+            <option>
+              O-
+            </option>
+
+            <option>
+              A+
+            </option>
+
+            <option>
+              A-
+            </option>
+
+            <option>
+              B+
+            </option>
+
+            <option>
+              B-
+            </option>
+
+            <option>
+              AB+
+            </option>
+
+            <option>
+              AB-
+            </option>
+
+            <option>
+              Any
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            Donor Age *
+          </label>
+
+          <input type="number" id="oAge" placeholder="e.g. 35" />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            Viability (hours) *
+          </label>
+
+          <input type="number" id="oViability" placeholder="e.g. 36" />
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Organ Details *
+        </label>
+
+        <textarea id="oDetails" placeholder="Describe the organ condition, compatibility, medical history of donor...">
+        </textarea>
+
+      </div>
+
+
+      <button class="form-submit" onclick="addOrgan()">
+
+        Add to Inventory →
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       MEDICAL ASSESSMENT MODAL
+       NEW
+  ========================================== -->
+
+  <div id="organAssessmentModal" class="modal">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h2>
+          🩺 Medical Organ Assessment
+        </h2>
+
+        <button onclick="closeOrganAssessmentModal()">
+          ✕
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <!-- ORGAN -->
+
+        <input type="text" id="assessmentOrganName" placeholder="Organ" readonly />
+
+
+        <!-- BLOOD GROUP -->
+
+        <input type="text" id="assessmentBloodGroup" placeholder="Blood Group" readonly />
+
+
+        <!-- DONOR AGE -->
+
+        <input type="number" id="assessmentDonorAge" placeholder="Donor Age" readonly />
+
+
+        <!-- CONDITION -->
+
+        <label style="
+            display:block;
+            margin-top:15px;
+          ">
+
+          Organ Condition *
+
+        </label>
+
+
+        <select id="assessmentCondition" style="
+            width:100%;
+            padding:10px;
+            margin-top:5px;
+          ">
+
+          <option value="">
+            Select Condition
+          </option>
+
+          <option value="Good">
+            Good
+          </option>
+
+          <option value="Fair">
+            Fair
+          </option>
+
+          <option value="Poor">
+            Poor
+          </option>
+
+        </select>
+
+
+        <!-- VIABILITY -->
+
+        <label style="
+            display:block;
+            margin-top:15px;
+          ">
+
+          Viability (Hours) *
+
+        </label>
+
+
+        <input type="number" id="assessmentViability" placeholder="e.g. 12" min="1" />
+
+
+        <!-- NOTES -->
+
+        <label style="
+            display:block;
+            margin-top:15px;
+          ">
+
+          Assessment Notes *
+
+        </label>
+
+
+        <textarea id="assessmentNotes"
+          placeholder="Enter medical assessment details, compatibility observations, preservation condition, etc."
+          style="
+            width:100%;
+            min-height:100px;
+            margin-top:5px;
+          ">
+        </textarea>
+
+
+        <!-- SAVE -->
+
+        <button type="button" class="btn-primary" onclick="saveOrganAssessment()" style="margin-top:15px;">
+
+          Save Medical Assessment
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       MEDICAL TEAM READY MODAL
+  ========================================== -->
+
+  <div id="medicalTeamReadyModal" class="request-modal" style="display:none;">
+
+    <div class="request-modal-card" style="position:relative;">
+
+      <button class="modal-close" onclick="closeMedicalTeamReadyModal()">
+        ✕
+      </button>
+
+      <h2>
+        🚨 Medical Team Ready
+      </h2>
+
+      <p class="modal-sub">
+        Send the standard urgent notification to the donor/family.
+      </p>
+
+
+      <div class="form-group">
+
+        <label>
+          Donor / Family Name
+        </label>
+
+        <input type="text" id="medicalReadyDonorName" readonly />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Organ(s)
+        </label>
+
+        <input type="text" id="medicalReadyOrgans" readonly />
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            Required Arrival Date *
+          </label>
+
+          <input type="date" id="medicalReadyDate" />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            Required Arrival Time *
+          </label>
+
+          <input type="time" id="medicalReadyTime" />
+
+        </div>
+
+      </div>
+
+
+      <button class="form-submit" onclick="sendMedicalTeamReady()">
+
+        Send Urgent Notification →
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       APPOINTMENT MODAL
+  ========================================== -->
+
+  <div id="appointmentModal" class="request-modal" style="display:none;">
+
+    <div class="request-modal-card" style="position:relative;">
+
+      <button class="modal-close" onclick="closeApptModal()">
+        ✕
+      </button>
+
+      <h2>
+        Schedule Appointment
+      </h2>
+
+      <p class="modal-sub" id="apptModalSub">
+      </p>
+
+
+      <div class="form-group">
+
+        <label>
+          Appointment Date *
+        </label>
+
+        <input type="date" id="apptDate" />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Appointment Time *
+        </label>
+
+        <input type="time" id="apptTime" value="10:00" />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Instructions / Notes
+        </label>
+
+        <textarea id="apptNotes" placeholder="What to bring, where to report, any instructions...">
+        </textarea>
+
+      </div>
+
+
+      <button class="form-submit" onclick="confirmAppointment()">
+
+        Confirm Appointment →
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+     OPERATION SCHEDULING MODAL
+========================================= -->
+
+  <div id="operationModal" class="request-modal" style="display:none;">
+
+    <div class="request-modal-card" style="position:relative;">
+
+      <!-- CLOSE BUTTON -->
+
+      <button class="modal-close" onclick="closeOperationModal()">
+        ✕
+      </button>
+
+
+      <!-- TITLE -->
+
+      <h2>
+        Schedule Operation
+      </h2>
+
+
+      <p class="modal-sub" id="operationModalSub">
+      </p>
+
+
+      <!-- OPERATION DATE -->
+
+      <div class="form-group">
+
+        <label>
+          Operation Date *
+        </label>
+
+        <input type="date" id="operationDate" />
+
+      </div>
+
+
+      <!-- OPERATION TIME -->
+
+      <div class="form-group">
+
+        <label>
+          Operation Time *
+        </label>
+
+        <input type="time" id="operationTime" value="10:00" />
+
+      </div>
+
+
+      <!-- OPERATION NOTES -->
+
+      <div class="form-group">
+
+        <label>
+          OT / Medical Notes
+        </label>
+
+        <textarea id="operationNotes"
+          placeholder="Enter OT preparation instructions, medical notes, or other instructions..."></textarea>
+
+      </div>
+
+
+      <!-- SCHEDULE BUTTON -->
+
+      <button class="form-submit" onclick="confirmOperationSchedule()">
+        Schedule Operation →
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+     RECIPIENT ARRIVAL MODAL
+========================================= -->
+
+  <div id="recipientArrivalModal" class="request-modal" style="display:none;">
+
+    <div class="request-modal-card" style="position:relative;">
+
+      <!-- CLOSE BUTTON -->
+
+      <button class="modal-close" onclick="closeRecipientArrivalModal()">
+        ✕
+      </button>
+
+
+      <!-- TITLE -->
+
+      <h2>
+        🏥 Recipient Arrival Confirmation
+      </h2>
+
+
+      <p class="modal-sub" id="recipientArrivalModalSub">
+        Confirm that the recipient has arrived at the hospital.
+      </p>
+
+
+      <!-- RECIPIENT -->
+
+      <div class="form-group">
+
+        <label>
+          Recipient
+        </label>
+
+        <input type="text" id="recipientArrivalName" readonly />
+
+      </div>
+
+
+      <!-- ORGAN -->
+
+      <div class="form-group">
+
+        <label>
+          Organ
+        </label>
+
+        <input type="text" id="recipientArrivalOrgan" readonly />
+
+      </div>
+
+
+      <!-- OPERATION DATE -->
+
+      <div class="form-group">
+
+        <label>
+          Scheduled Operation Date
+        </label>
+
+        <input type="text" id="recipientArrivalDate" readonly />
+
+      </div>
+
+
+      <!-- OPERATION TIME -->
+
+      <div class="form-group">
+
+        <label>
+          Scheduled Operation Time
+        </label>
+
+        <input type="text" id="recipientArrivalTime" readonly />
+
+      </div>
+
+
+      <!-- INFORMATION -->
+
+      <div style="
+        margin-top:15px;
+        padding:14px;
+        border-radius:10px;
+        background:rgba(0,0,0,0.04);
+      ">
+
+        <strong>
+          Before continuing:
+        </strong>
+
+        <p style="
+          margin-top:8px;
+          line-height:1.6;
+        ">
+          Confirm that the recipient has physically
+          arrived at the hospital and is ready for
+          the transplant procedure.
+        </p>
+
+      </div>
+
+
+      <!-- CONFIRM -->
+
+      <button class="form-submit" onclick="confirmRecipientArrival()" style="margin-top:18px;">
+
+        Confirm Recipient Arrived →
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================
+       EXISTING ORGAN MODAL
+  ========================================== -->
+
+  <div id="organModal" class="modal">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h2>
+          Add Organ
+        </h2>
+
+        <button onclick="closeOrganModal()">
+          ✕
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <input type="text" id="organName" placeholder="Organ Name" />
+
+
+        <input type="text" id="bloodGroup" placeholder="Blood Group" />
+
+
+        <input type="number" id="donorAge" placeholder="Donor Age" />
+
+
+        <input type="text" id="viability" placeholder="Viability (e.g. 6h)" />
+
+        <input type="text" id="assessmentNotes" style="width:100%;min-height:100px;margin-top:5px;" placeholder="Enter medical assessment details" />
+
+        <button type="button" class="btn-primary" onclick="submitOrgan()">
+
+          Save Organ
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       SCRIPTS
+  ========================================== -->
+
+  <script src="db.js"></script>
+
+  <script src="app.js"></script>
+
+  <script src="notificationManager.js"></script>
+
+
+  <script>
+
+    let currentUser = null;
+
+    // =========================================
+    // START APP
+    // =========================================
+
+    init();
+
+    async function refreshDonorRequestsAutomatically() {
+
+  if (
+    !currentUser ||
+    currentUser.type !== 'hospital'
+  ) {
+    return;
+  }
+
+  const donorBtn =
+    document.getElementById('donorBtn');
+
+  if (
+    !donorBtn ||
+    !donorBtn.classList.contains('active')
+  ) {
+    return;
+  }
+
+  try {
+
+    await showDonorRequests(false);
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Automatic Donor Request Refresh Error:',
+      error
+    );
+
+  }
+
+}
+
+    // =========================================
+    // INIT
+    // =========================================
+
+    async function init() {
+
+      currentUser = requireAuth();
+
+      if (!currentUser) {
+
+        window.location.href =
+          'login.html';
+
+        return;
+      }
+
+
+      initNav();
+
+
+      if (currentUser.type === 'hospital') {
+
+        renderHospitalDash();
+
+      }
+
+      else {
+
+        renderUserDash();
+
+      }
+
+
+      checkGlobalNotifications();
+
+      setInterval(
+        checkGlobalNotifications,
+        15000
+      );
+
+
+      // =========================================
+      // DONOR REQUEST BADGE
+      // =========================================
+
+      if (currentUser.type === 'hospital') {
+
+        setTimeout(() => {
+          loadDonorRequestBadge();
+        }, 500);
+
+        setInterval(
+          loadDonorRequestBadge,
+          15000
+        );
+
+      }
+      // =========================================
+      // USER DONOR STATUS BADGE
+      // =========================================
+
+      if (currentUser.type === 'user') {
+
+        setTimeout(() => {
+          loadUserDonorStatusBadge();
+        }, 500);
+
+        setInterval(
+          loadUserDonorStatusBadge,
+          15000
+        );
+
+      }
+
+      // =========================================
+      // USER APPOINTMENT BADGE
+      // =========================================
+
+      if (currentUser.type === 'user') {
+
+        setTimeout(() => {
+          loadUserAppointmentBadge();
+        }, 500);
+
+        setInterval(
+          loadUserAppointmentBadge,
+          15000
+        );
+
+      }
+
+      // =========================================
+      // HOSPITAL RECIPIENT REQUEST BADGE
+      // =========================================
+
+      if (currentUser.type === 'hospital') {
+
+        setTimeout(() => {
+          loadHospitalRecipientRequestBadge();
+        }, 500);
+
+        setInterval(
+          loadHospitalRecipientRequestBadge,
+          15000
+        );
+
+      }
+
+
+    }
+
+    // =========================================
+    // ACTIVE BUTTON
+    // =========================================
+
+    function setActive(id) {
+
+      document
+        .querySelectorAll('.dash-menu-item')
+        .forEach(btn => {
+
+          btn.classList.remove('active');
+
+        });
+
+
+      const btn =
+        document.getElementById(id);
+
+
+      if (btn) {
+
+        btn.classList.add('active');
+
+      }
+
+    }
+
+
+    // =========================================
+    // USER DASHBOARD
+    // =========================================
+
+    function renderUserDash() {
+
+      document.getElementById('sidebar')
+        .innerHTML = `
+
+        <div class="dash-user">
+
+          <h2>
+            ${currentUser.name}
+          </h2>
+
+          <p>
+            Personal Dashboard
+          </p>
+
+        </div>
+
+
+        <div class="dash-menu">
+
+          <button
+            class="dash-menu-item active"
+            id="profileBtn"
+            onclick="showProfile()">
+
+            👤 My Profile
+
+          </button>
+
+
+          <button
+  class="dash-menu-item"
+  id="requestBtn"
+  onclick="showRequests()">
+
+  📋 My Requests
+
+  <span
+    id="requestCount"
+    class="notif-badge">
+  </span>
+
+</button>
+
+          <button
+  class="dash-menu-item"
+  id="donorStatusBtn"
+  onclick="showDonorStatus()">
+
+  💚 Donor Status
+
+  <span
+    id="donorStatusCount"
+    class="notif-badge">
+  </span>
+
+</button>
+
+
+          <button
+            class="dash-menu-item"
+            id="notifyBtn"
+            onclick="showUserNotifications()">
+
+            🔔 Notifications
+
+          </button>
+
+
+          <button
+  id="appointmentBtn"
+  class="dash-menu-item"
+  onclick="showUserAppointments()">
+
+  📅 Appointments
+
+  <span
+    id="appointmentCount"
+    class="notif-badge">
+  </span>
+
+</button>
+
+        </div>
+
+      `;
+
+
+      showProfile();
+
+    }
+
+
+    // =========================================
+    // DONOR STATUS
+    // =========================================
+
+    async function showDonorStatus() {
+
+      setActive('donorStatusBtn');
+
+      // =========================================
+      // MARK USER DONOR STATUS AS SEEN
+      // =========================================
+
+      try {
+
+        await fetch(
+          'api/donors/markUserDonorStatusSeen.php',
+          {
+            method: 'POST',
+
+            headers: {
+              'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+              user_id: currentUser.id
+            })
+          }
+        );
+
+      }
+      catch (error) {
+
+        console.error(
+          'Mark User Donor Status Seen Error:',
+          error
+        );
+
+      }
+
+
+      // Hide badge immediately
+      const donorStatusBadge =
+        document.getElementById(
+          'donorStatusCount'
+        );
+
+      if (donorStatusBadge) {
+
+        donorStatusBadge.style.display =
+          'none';
+
+      }
+      loadUserDonorStatusBadge();
+      const response =
+        await DB.getDonors();
+
+
+      const donors =
+        Array.isArray(response)
+          ? response
+          : response.donors || [];
+
+
+      const myDonor =
+        donors.find(
+
+          donor =>
+
+            parseInt(donor.user_id)
+            ===
+            parseInt(currentUser.id)
+
+        );
+
+
+      if (!myDonor) {
+
+        document.getElementById('dashMain')
+          .innerHTML = `
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              💚
+            </div>
+
+            <h3>
+              You are not registered as donor
+            </h3>
+
+            <p>
+              Register as donor to save lives
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      document.getElementById('dashMain')
+        .innerHTML = `
+
+        <div class="profile-card">
+
+          <h2>
+            💚 Future Donor Status
+          </h2>
+
+          <br>
+
+
+          <div class="info-grid">
+
+            <div class="info-item">
+
+              <strong>
+                Full Name
+              </strong>
+
+              <p>
+                ${myDonor.name}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Organ Pledged
+              </strong>
+
+              <p>
+                ${myDonor.organs}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Blood Group
+              </strong>
+
+              <p>
+                ${myDonor.blood_group}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Selected Hospital
+              </strong>
+
+              <p>
+                ${myDonor.hospital_name}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Hospital Location
+              </strong>
+
+              <p>
+                ${myDonor.city}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Verification Status
+              </strong>
+
+              <p>
+
+                <span class="status available">
+
+                  ${myDonor.verification_status}
+
+                </span>
+
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Donor Type
+              </strong>
+
+              <p>
+                ${myDonor.donor_type}
+              </p>
+
+            </div>
+
+
+            <div class="info-item">
+
+              <strong>
+                Registration Date
+              </strong>
+
+              <p>
+                ${myDonor.pledged_on}
+              </p>
+
+            </div>
+<div class="info-item">
+
+  <strong>
+    Family Member Name
+  </strong>
+
+  <p>
+    ${myDonor.family_member_name}
+  </p>
+
+</div>
+
+
+<div class="info-item">
+
+  <strong>
+    Relationship
+  </strong>
+
+  <p>
+    ${myDonor.family_member_relation}
+  </p>
+
+</div>
+
+
+<div class="info-item">
+
+  <strong>
+    Family Member Phone
+  </strong>
+
+  <p>
+    ${myDonor.family_member_phone}
+  </p>
+
+</div>
+          </div>
+
+
+          <br>
+
+
+          <div class="medical-box">
+
+            <strong>
+              Medical Summary
+            </strong>
+
+            <p>
+              ${myDonor.medical_history}
+            </p>
+
+          </div>
+
+
+          <br>
+
+
+          ${myDonor.verification_status ===
+          'donor_accepted'
+
+          ? `
+
+              <div style="margin-top:20px;">
+
+                <button
+                  class="btn-primary"
+                  onclick="confirmDonation(${myDonor.id})">
+
+                  Family Donation Confirmation
+
+                </button>
+
+              </div>
+
+            `
+
+          : ''
+        }
+
+
+          ${myDonor.verification_status ===
+          'ot_ready'
+
+          ? `
+
+              <div style="margin-top:15px;">
+
+                <button
+                  class="btn-primary"
+                  onclick="updateFinalDonorStatus(
+                    ${myDonor.id},
+                    'family_arrived'
+                  )">
+
+                  🏥 Donor Arrived at Hospital
+
+                </button>
+
+              </div>
+
+            `
+
+          : ''
+        }
+
+
+          ${myDonor.verification_status ===
+          'organ_donated'
+
+          ? `
+
+              <div style="margin-top:20px;">
+
+                <span class="status available">
+
+                  ✅ Organ Successfully Donated
+
+                </span>
+
+              </div>
+
+            `
+
+          : ''
+        }
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // CONFIRM ORGAN DONATION
+    // =========================================
+
+    async function confirmDonation(donorId) {
+
+      const confirmAction =
+        confirm(
+          'Are you sure you want to confirm organ donation?'
+        );
+
+
+      if (!confirmAction) {
+
+        return;
+
+      }
+
+
+      const response =
+        await fetch(
+
+          'api/donors/confirmDonation.php',
+
+          {
+
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json'
+            },
+
+            body: JSON.stringify({
+
+              donor_id:
+                donorId
+
+            })
+
+          }
+
+        );
+
+
+      const data =
+        await response.json();
+
+
+      console.log(data);
+
+
+      if (data.success) {
+
+        alert(data.message);
+
+        await showDonorStatus();
+
+      }
+
+      else {
+
+        alert(data.message);
+
+      }
+
+    }
+
+
+    // =========================================
+    // USER PROFILE
+    // =========================================
+
+    function showProfile() {
+
+      setActive('profileBtn');
+
+
+      document.getElementById('dashMain')
+        .innerHTML = `
+
+        <div class="profile-card">
+
+          <h2>
+            ${currentUser.name}
+          </h2>
+
+          <br>
+
+          <p>
+              <span class="profile-label">Email ID:</span> ${currentUser.email}
+          </p>
+
+          <p>
+            <span class="profile-label">City:</span> ${currentUser.city || ''}
+          </p>
+
+          <p>
+            <span class="profile-label">Phone:</span> ${currentUser.phone || ''}
+          </p>
+
+          <p>
+            <span class="profile-label">Blood Group:</span> ${currentUser.bloodGroup || 'N/A'}
+          </p>
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // USER REQUESTS
+    // =========================================
+
+    async function showRequests() {
+
+      // Immediately hide the badge
+      const requestBadge =
+        document.getElementById('requestCount');
+
+      if (requestBadge) {
+        requestBadge.innerText = '';
+        requestBadge.style.display = 'none';
+      }
+
+
+      // Mark My Requests as seen in database
+      try {
+
+        await fetch(
+          'api/requests/markUserRequestsSeen.php',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              user_id: currentUser.id
+            })
+          }
+        );
+
+      } catch (error) {
+
+        console.error(
+          'Mark User Requests Seen Error:',
+          error
+        );
+
+      }
+
+
+      setActive('requestBtn');
+
+
+      const response =
+        await DB.getRequests();
+
+
+      const requests =
+        response.requests || [];
+
+
+      const myRequests =
+        requests.filter(
+
+          r =>
+            r.email ===
+            currentUser.email
+
+        );
+
+
+      if (myRequests.length === 0) {
+
+        document.getElementById('dashMain')
+          .innerHTML = `
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              📋
+            </div>
+
+            <h3>
+              No requests yet
+            </h3>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      document.getElementById('dashMain')
+        .innerHTML = `
+
+        <div class="dash-header">
+
+          <h1>
+            My Requests
+          </h1>
+
+        </div>
+
+
+        <div class="request-grid">
+
+          ${myRequests.map(req => `
+
+  <div class="profile-card">
+
+    <h3>
+      ${req.organ_type}
+    </h3>
+
+    <br>
+
+    <p>
+      Status:
+      ${req.status}
+    </p>
+
+    <p>
+      Blood Group:
+      ${req.blood_group}
+    </p>
+
+    <p>
+      Urgency:
+      ${req.urgency}
+    </p>
+
+
+    <!-- =========================================
+         TRANSPLANT WORKFLOW
+    ========================================== -->
+
+
+    ${req.status === 'operation_scheduled'
+
+            ? `
+
+        <div style="
+          margin-top:20px;
+          padding:15px;
+          border-radius:10px;
+          background:rgba(76,175,80,0.10);
+          border:1px solid rgba(76,175,80,0.30);
+        ">
+
+          <strong>
+            🏥 Transplant Operation Scheduled
+          </strong>
+
+          <p style="margin-top:8px;">
+            Your transplant operation has been scheduled.
+            Please visit the hospital on the scheduled date.
+          </p>
+
+          <button
+            class="btn-primary"
+            style="margin-top:15px;"
+            onclick="confirmUserRecipientArrival(${req.id})">
+
+            🏥 I Have Arrived at Hospital
+
+          </button>
+
+        </div>
+
+      `
+
+            : req.status === 'recipient_arrival_re'
+
+              ? `
+
+        <div style="
+          margin-top:20px;
+          padding:15px;
+          border-radius:10px;
+          background:rgba(255,193,7,0.10);
+          border:1px solid rgba(255,193,7,0.30);
+        ">
+
+          <strong>
+            ⏳ Waiting for Hospital Confirmation
+          </strong>
+
+          <p style="margin-top:8px;">
+            Your arrival has been reported.
+            Please wait for the hospital authority to confirm your arrival.
+          </p>
+
+          <button
+            class="btn-secondary"
+            disabled
+            style="margin-top:15px;">
+
+            WAITING FOR HOSPITAL CONFIRMATION
+
+          </button>
+
+        </div>
+
+      `
+
+              : req.status === 'recipient_arrived'
+
+                ? `
+
+        <div style="
+          margin-top:20px;
+          padding:15px;
+          border-radius:10px;
+          background:rgba(76,175,80,0.10);
+          border:1px solid rgba(76,175,80,0.30);
+        ">
+
+          <strong>
+            🏥 Hospital Confirmed Your Arrival
+          </strong>
+
+          <p style="margin-top:8px;">
+            The hospital has confirmed your physical arrival.
+            Your transplant procedure is now in progress.
+          </p>
+
+        </div>
+
+      `
+
+                : req.status === 'transplanted'
+
+                  ? `
+
+        <div style="
+          margin-top:20px;
+          padding:15px;
+          border-radius:10px;
+          background:rgba(76,175,80,0.10);
+          border:1px solid rgba(76,175,80,0.30);
+        ">
+
+          <strong>
+            ✅ Transplant Completed
+          </strong>
+
+          <p style="margin-top:8px;">
+            Your organ transplant process has been successfully completed.
+          </p>
+
+          <button
+            class="btn-secondary"
+            disabled
+            style="margin-top:15px;">
+
+            TRANSPLANT COMPLETED
+
+          </button>
+
+        </div>
+
+      `
+
+                  : ''
+
+          }
+
+  </div>
+
+`).join('')}
+
+        </div>  
+      `;
+}
+      // =========================================
+      // USER - REPORT RECIPIENT ARRIVAL
+      // =========================================
+
+      async function confirmUserRecipientArrival(requestId) {
+
+        if (!requestId) {
+
+          alert(
+            'Recipient request not selected.'
+          );
+
+          return;
+        }
+
+
+        const confirmAction =
+          confirm(
+            'Have you physically arrived at the hospital for your scheduled transplant operation?'
+          );
+
+
+        if (!confirmAction) {
+
+          return;
+        }
+
+
+        try {
+
+          const response =
+            await DB.getRequests();
+
+
+          const requests =
+            response.requests || [];
+
+
+          const request =
+            requests.find(
+              r =>
+                parseInt(r.id)
+                ===
+                parseInt(requestId)
+            );
+
+
+          if (!request) {
+
+            alert(
+              'Recipient request not found.'
+            );
+
+            return;
+          }
+
+
+          if (
+            request.status
+            !==
+            'operation_scheduled'
+          ) {
+
+            alert(
+              'This request is not currently scheduled for a transplant operation.'
+            );
+
+            return;
+          }
+
+
+          const result =
+            await DB.updateRequest({
+
+              request_id:
+                requestId,
+
+              status:
+                'recipient_arrival_reported'
+
+            });
+
+
+          if (!result.success) {
+
+            alert(
+              result.message ||
+              'Unable to report your arrival.'
+            );
+
+            console.error(
+              'User Recipient Arrival Error:',
+              result
+            );
+
+            return;
+          }
+
+
+          alert(
+            'Your arrival has been reported to the hospital.'
+          );
+
+
+          await showRequests();
+
+        }
+
+
+        catch (error) {
+
+          console.error(
+            'Confirm User Recipient Arrival Error:',
+            error
+          );
+
+
+          alert(
+            'Failed to report your arrival.'
+          );
+
+        }
+
+      }
+
+    
+
+    // =========================================
+    // USER REQUEST BADGE
+    // =========================================
+
+    async function loadUserRequestBadge() {
+
+      // Only normal users need this badge
+      if (
+        !currentUser ||
+        currentUser.type !== 'user'
+      ) {
+        return;
+      }
+
+
+      const badge =
+        document.getElementById(
+          'requestCount'
+        );
+
+
+      if (!badge) {
+        return;
+      }
+
+
+      try {
+
+        const response =
+          await fetch(
+            'api/requests/getUserRequestBadge.php',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+
+                user_id:
+                  currentUser.id
+
+              })
+            }
+          );
+
+
+        const result =
+          await response.json();
+
+
+        if (
+          !result.success ||
+          !result.count
+        ) {
+
+          badge.innerText = '';
+
+          badge.style.display =
+            'none';
+
+          return;
+        }
+
+
+        badge.innerText =
+          result.count;
+
+
+        badge.style.display =
+          'flex';
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'User Request Badge Error:',
+          error
+        );
+
+        badge.style.display =
+          'none';
+
+      }
+
+    }
+
+    // =========================================
+    // USER REQUEST BADGE
+    // =========================================
+
+    if (currentUser.type === 'user') {
+
+      setTimeout(() => {
+
+        loadUserRequestBadge();
+
+      }, 500);
+
+
+      setInterval(
+
+        loadUserRequestBadge,
+
+        15000
+
+      );
+
+    }
+
+    // =========================================
+    // USER APPOINTMENT BADGE
+    // =========================================
+
+    async function loadUserAppointmentBadge() {
+
+      if (
+        !currentUser ||
+        currentUser.type !== 'user'
+      ) {
+        return;
+      }
+
+
+      const badge =
+        document.getElementById(
+          'appointmentCount'
+        );
+
+
+      if (!badge) {
+        return;
+      }
+
+
+      try {
+
+        const response =
+          await DB.getAppointments();
+
+
+        const appointments =
+          response.appointments || [];
+
+
+        const myAppointments =
+          appointments.filter(
+            appointment =>
+              String(appointment.user_id) ===
+              String(currentUser.id)
+          );
+
+
+        const unseenAppointments =
+          myAppointments.filter(
+            appointment =>
+              String(appointment.user_is_seen) ===
+              '0'
+          );
+
+
+        if (
+          unseenAppointments.length === 0
+        ) {
+
+          badge.innerText = '';
+
+          badge.style.display =
+            'none';
+
+          return;
+        }
+
+
+        badge.innerText =
+          unseenAppointments.length;
+
+
+        badge.style.display =
+          'flex';
+
+      }
+      catch (error) {
+
+        console.error(
+          'User Appointment Badge Error:',
+          error
+        );
+
+        badge.style.display =
+          'none';
+
+      }
+
+    }
+
+    // =========================================
+    // USER APPOINTMENTS
+    // =========================================
+
+    async function showUserAppointments() {
+
+      setActive('appointmentBtn');
+
+      // -----------------------------------------
+      // Mark appointments as seen
+      // -----------------------------------------
+
+      try {
+
+        await fetch(
+          'api/appointments/markUserAppointmentsSeen.php',
+          {
+            method: 'POST',
+
+            headers: {
+              'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+              user_id: currentUser.id
+            })
+          }
+        );
+
+        const badge =
+          document.getElementById(
+            'appointmentCount'
+          );
+
+        if (badge) {
+          badge.innerText = '';
+          badge.style.display = 'none';
+        }
+
+      }
+      catch (error) {
+
+        console.error(
+          'Mark Appointments Seen Error:',
+          error
+        );
+
+      }
+
+
+      // -----------------------------------------
+      // Get appointments
+      // -----------------------------------------
+
+      try {
+
+        const response =
+          await DB.getAppointments();
+
+        const appointments =
+          response.appointments || [];
+
+
+        const myAppointments =
+          appointments.filter(
+            appt =>
+              parseInt(appt.user_id)
+              ===
+              parseInt(currentUser.id)
+          );
+
+
+        // -----------------------------------------
+        // No appointments
+        // -----------------------------------------
+
+        if (myAppointments.length === 0) {
+
+          document.getElementById('dashMain')
+            .innerHTML = `
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            📅
+          </div>
+
+          <h3>
+            No appointments yet
+          </h3>
+
+          <p>
+            Your hospital appointments will appear here.
+          </p>
+
+        </div>
+
+      `;
+
+          return;
+        }
+
+
+        // -----------------------------------------
+        // Appointment cards
+        // -----------------------------------------
+
+        document.getElementById('dashMain')
+          .innerHTML = `
+
+      <div style="
+        display:grid;
+        gap:20px;
+      ">
+
+        ${myAppointments.map(appt => {
+
+            // -----------------------------------
+            // Appointment type
+            // -----------------------------------
+
+            const isRecipientVerification =
+              appt.appt_type ===
+              'recipient_verification';
+
+            const isRecipientOperation =
+              appt.appt_type ===
+              'recipient_operation';
+
+            const isDonorVerification =
+              appt.appt_type ===
+              'donor_verification';
+
+
+            // -----------------------------------
+            // Dynamic content
+            // -----------------------------------
+
+            let title =
+              '🏥 OrgaLiv Appointment Notice';
+
+            let subtitle =
+              'Official Hospital Appointment';
+
+            let message =
+              'Your hospital appointment has been officially scheduled.';
+
+            let icon =
+              '📅';
+
+
+            // Recipient verification
+            if (isRecipientVerification) {
+
+              title =
+                '🏥 Recipient Verification Appointment';
+
+              subtitle =
+                'Offline Recipient Verification';
+
+              message =
+                'Your recipient verification appointment has been scheduled. Please visit the hospital with the required documents for offline verification.';
+
+              icon =
+                '📋';
+            }
+
+
+            // Recipient operation
+            else if (isRecipientOperation) {
+
+              title =
+                '🏥 Operation Appointment';
+
+              subtitle =
+                'Organ Transplant Operation';
+
+              message =
+                'Your operation has been scheduled by the hospital. Please follow the hospital instructions and arrive on time.';
+
+              icon =
+                '🏥';
+            }
+
+
+            // Donor verification
+            else if (isDonorVerification) {
+
+              title =
+                '💚 Donor Verification Appointment';
+
+              subtitle =
+                'Offline Donor Verification';
+
+              message =
+                'Your donor verification appointment has been officially scheduled. Please visit the hospital as instructed.';
+
+              icon =
+                '💚';
+            }
+
+
+            return `
+
+            <div class="appointment-letter">
+
+              <div class="letter-header">
+
+                <div>
+
+                  <h2>
+                    ${icon}
+                    ${title}
+                  </h2>
+
+                  <p class="letter-sub">
+                    ${subtitle}
+                  </p>
+
+                </div>
+
+                <div class="appt-badge">
+                  SCHEDULED
+                </div>
+
+              </div>
+
+
+              <div class="letter-body">
+
+                <p>
+                  Dear
+                  <strong>
+                    ${currentUser.name}
+                  </strong>,
+                </p>
+
+                <br>
+
+
+                <p>
+                  ${message}
+                </p>
+
+                <br>
+
+
+                <div class="letter-details">
+
+
+                  <!-- HOSPITAL -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      🏥 Hospital Name
+                    </span>
+
+                    <strong>
+                      ${appt.hospital_name || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- ADDRESS -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      📍 Hospital Address
+                    </span>
+
+                    <strong>
+                      ${appt.hospital_address || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- PHONE -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      📞 Hospital Phone
+                    </span>
+
+                    <strong>
+                      ${appt.hospital_phone || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- EMAIL -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      ✉ Hospital Email
+                    </span>
+
+                    <strong>
+                      ${appt.hospital_email || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- DATE -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      📅 Appointment Date
+                    </span>
+
+                    <strong>
+                      ${appt.date || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- TIME -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      ⏰ Appointment Time
+                    </span>
+
+                    <strong>
+                      ${appt.time || 'N/A'}
+                    </strong>
+
+                  </div>
+
+
+                  <!-- TYPE -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      🧾 Appointment Type
+                    </span>
+
+                    <strong>
+
+                      ${isRecipientVerification
+                ? 'Recipient Verification'
+                : isRecipientOperation
+                  ? 'Recipient Operation'
+                  : isDonorVerification
+                    ? 'Donor Verification'
+                    : (appt.appt_type || 'General')
+              }
+
+                    </strong>
+
+                  </div>
+
+
+                  <!-- NOTES -->
+
+                  <div class="detail-item">
+
+                    <span>
+                      📝 Hospital Instructions
+                    </span>
+
+                    <strong>
+                      ${appt.notes || 'Please follow hospital instructions.'}
+                    </strong>
+
+                  </div>
+
+
+                </div>
+
+
+                <!-- ---------------------------------
+                     RECIPIENT VERIFICATION NOTICE
+                     --------------------------------- -->
+
+                ${isRecipientVerification
+
+                ? `
+
+                    <div style="
+                      margin-top:25px;
+                      padding:18px;
+                      border-radius:12px;
+                      background:rgba(255,193,7,0.10);
+                      border:1px solid rgba(255,193,7,0.30);
+                    ">
+
+                      <strong>
+                        📋 Important:
+                      </strong>
+
+                      <p style="margin-top:8px;">
+
+                        Bring your certificate,
+                        registration documents and
+                        required medical documents
+                        for offline verification.
+
+                      </p>
+
+                    </div>
+
+                  `
+
+                : ''
+              }
+
+
+                <!-- ---------------------------------
+                     OPERATION NOTICE
+                     --------------------------------- -->
+
+                ${isRecipientOperation
+
+                ? `
+
+                    <div style="
+                      margin-top:25px;
+                      padding:18px;
+                      border-radius:12px;
+                      background:rgba(76,175,80,0.10);
+                      border:1px solid rgba(76,175,80,0.30);
+                    ">
+
+                      <strong>
+                        🏥 Operation Instructions
+                      </strong>
+
+                      <p style="margin-top:8px;">
+
+                        Please arrive at the hospital
+                        according to the instructions
+                        provided by the medical team.
+
+                      </p>
+
+                    </div>
+
+                  `
+
+                : ''
+              }
+
+
+                <br>
+
+
+                <p style="
+                  font-size:12px;
+                  opacity:0.65;
+                ">
+
+                  Appointment ID:
+                  ${appt.id || 'N/A'}
+
+                  ${appt.created_at
+                ? ` • Created: ${appt.created_at}`
+                : ''
+              }
+
+                </p>
+
+              </div>
+
+            </div>
+
+          `;
+
+          }).join('')}
+
+      </div>
+
+    `;
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'Show User Appointments Error:',
+          error
+        );
+
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          ⚠️
+        </div>
+
+        <h3>
+          Failed to load appointments
+        </h3>
+
+        <p>
+          Please try again.
+        </p>
+
+      </div>
+
+    `;
+
+      }
+
+    }
+
+    // =========================================
+    // HOSPITAL DASHBOARD
+    // =========================================
+
+    function renderHospitalDash() {
+
+      document.getElementById('sidebar')
+        .innerHTML = `
+
+        <div class="dash-user">
+
+          <h3>
+            ${currentUser.name}
+          </h3>
+
+          <p>
+            Hospital Dashboard
+          </p>
+
+        </div>
+
+
+        <div class="dash-menu">
+
+          <button
+            class="dash-menu-item active"
+            id="overviewBtn"
+            onclick="showHospitalOverview()">
+
+            📊 Overview
+
+          </button>
+
+
+          <button
+            class="dash-menu-item notification-btn"
+            id="notifyBtn"
+            onclick="showNotifications()">
+
+            🔔 Notifications
+
+            <span
+              id="notifCount"
+              class="notif-badge">
+            </span>
+
+          </button>
+
+
+          <button
+            class="dash-menu-item"
+            id="inventoryBtn"
+            onclick="showInventory()">
+
+            🫀 Organ Inventory
+
+          </button>
+
+
+          <button
+            class="dash-menu-item"
+            id="recipientBtn"
+            onclick="showRecipientRequests()">
+
+            📋 Recipient Requests
+<span
+  id="recipientRequestCount"
+  class="notif-badge">
+</span>
+          </button>
+
+
+   <button
+    class="dash-menu-item"
+    id="donorBtn"
+    onclick="showDonorRequests(true)">
+
+    💚 Donor Requests
+
+    <span
+        id="donorRequestCount"
+        class="notif-badge">
+    </span>
+
+</button>
+
+        </div>
+
+      `;
+
+
+      showHospitalOverview();
+
+    }
+
+
+    // =========================================
+    // HOSPITAL OVERVIEW
+    // =========================================
+
+    async function showHospitalOverview() {
+
+      setActive('overviewBtn');
+
+
+      const organResponse =
+        await DB.getOrgans();
+
+      const requestResponse =
+        await DB.getRequests();
+
+      const donorResponse =
+        await DB.getDonors();
+
+
+      const organs =
+        organResponse.organs || [];
+
+      const requests =
+        requestResponse.requests || [];
+
+
+      const donors =
+        Array.isArray(donorResponse)
+          ? donorResponse
+          : donorResponse.donors || [];
+
+
+      const myOrgans =
+        organs.filter(
+
+          organ =>
+
+            parseInt(organ.hospital_id)
+            ===
+            parseInt(currentUser.id)
+
+        );
+
+
+      const myRequests =
+        requests.filter(
+
+          request =>
+
+            parseInt(request.hospital_id)
+            ===
+            parseInt(currentUser.id)
+
+        );
+
+
+      const myDonors =
+        donors.filter(
+
+          donor =>
+
+            parseInt(donor.hospital_id)
+            ===
+            parseInt(currentUser.id)
+
+        );
+
+
+      const availableOrgans =
+        myOrgans.filter(
+
+          organ =>
+            organ.status ===
+            'available'
+
+        ).length;
+
+
+      const pendingRecipients =
+        myRequests.filter(
+
+          req =>
+            req.status ===
+            'pending'
+
+        ).length;
+
+
+      const pendingDonors =
+        myDonors.filter(
+
+          donor =>
+
+            donor.verification_status ===
+            'pending'
+
+        ).length;
+
+
+      const organHistoryCount =
+        myOrgans.filter(
+
+          organ =>
+
+            organ.status === 'booked'
+            ||
+            organ.status === 'transplanted'
+
+        ).length;
+
+
+      loadNotificationCount();
+
+
+      document.getElementById('dashMain')
+        .innerHTML = `
+
+        <div class="stats-grid">
+
+
+          <div
+            class="stat-card clickable-card"
+            onclick="showInventory()">
+
+            <h2>
+              ${availableOrgans}
+            </h2>
+
+            <p>
+              Available Organs
+            </p>
+
+          </div>
+
+
+          <div
+            class="stat-card clickable-card"
+            onclick="showOrganHistory()">
+
+            <h2>
+              ${organHistoryCount}
+            </h2>
+
+            <p>
+              Organ History
+            </p>
+
+          </div>
+
+
+          <div
+            class="stat-card clickable-card"
+            onclick="showRecipientRequests()">
+
+            <h2>
+              ${pendingRecipients}
+            </h2>
+
+            <p>
+              Recipient Requests
+            </p>
+
+          </div>
+
+
+          <div
+            class="stat-card clickable-card"
+            onclick="showDonorRequests()">
+
+            <h2>
+              ${pendingDonors}
+            </h2>
+
+            <p>
+              Donor Requests
+            </p>
+
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // VERIFY DONOR
+    // =========================================
+
+    async function testDonor(id) {
+
+      const response =
+        await fetch(
+
+          'api/donors/updateDonor.php',
+
+          {
+
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json'
+            },
+
+            body: JSON.stringify({
+
+              id: id,
+
+              status:
+                'verified'
+
+            })
+
+          }
+
+        );
+
+
+      const data =
+        await response.json();
+
+
+      if (data.success) {
+
+        alert(
+          'Donor Verified'
+        );
+
+        await showDonorRequests(false);
+
+      }
+
+      else {
+
+        alert(
+          'Failed to verify donor'
+        );
+
+      }
+
+    }
+
+
+    // =========================================
+    // OPEN APPOINTMENT
+    // =========================================
+
+    function openDonorAppointment(id) {
+
+      const date =
+        prompt(
+          'Enter appointment date (YYYY-MM-DD)'
+        );
+
+
+      const time =
+        prompt(
+          'Enter appointment time (HH:MM)'
+        );
+
+
+      if (!date || !time) {
+
+        return;
+
+      }
+
+
+      scheduleDonorAppointment(
+        id,
+        date,
+        time
+      );
+
+    }
+
+
+    // =========================================
+    // MEDICAL TEAM READY
+    // =========================================
+
+    let medicalReadyDonorId = null;
+
+
+    async function openMedicalTeamReadyModal(donorId) {
+
+      const response =
+        await DB.getDonors();
+
+console.log("DONOR DATA:", response);
+      const donors =
+        Array.isArray(response)
+          ? response
+          : response.donors || [];
+
+
+      const donor =
+        donors.find(
+
+          d =>
+            parseInt(d.id)
+            ===
+            parseInt(donorId)
+
+        );
+
+
+      if (!donor) {
+
+        alert(
+          'Donor not found'
+        );
+
+        return;
+
+      }
+
+
+      if (
+        parseInt(donor.hospital_id)
+        !==
+        parseInt(currentUser.id)
+      ) {
+
+        alert(
+          'You are not authorized to handle this donor case.'
+        );
+
+        return;
+
+      }
+
+
+      if (
+        donor.verification_status
+        !==
+        'organ_donation_requested'
+      ) {
+
+        alert(
+          'This donation case is not ready for this action.'
+        );
+
+        return;
+
+      }
+
+
+      medicalReadyDonorId =
+        donor.id;
+
+
+      document.getElementById(
+        'medicalReadyDonorName'
+      ).value =
+        donor.name || '';
+
+
+      let organs =
+        donor.organs || '';
+
+
+      try {
+
+        const parsed =
+          JSON.parse(organs);
+
+
+        if (Array.isArray(parsed)) {
+
+          organs =
+            parsed.join(', ');
+
+        }
+
+      }
+
+      catch (e) {
+
+        organs =
+          String(organs)
+            .replace(/[\[\]"]/g, '');
+
+      }
+
+
+      document.getElementById(
+        'medicalReadyOrgans'
+      ).value =
+        organs;
+
+
+      document.getElementById(
+        'medicalReadyDate'
+      ).value =
+        '';
+
+
+      document.getElementById(
+        'medicalReadyTime'
+      ).value =
+        '';
+
+
+      document.getElementById(
+        'medicalTeamReadyModal'
+      ).style.display =
+        'flex';
+
+    }
+
+
+    function closeMedicalTeamReadyModal() {
+
+      medicalReadyDonorId =
+        null;
+
+
+      document.getElementById(
+        'medicalTeamReadyModal'
+      ).style.display =
+        'none';
+
+    }
+
+
+    // =========================================
+    // CLOSE APPOINTMENT MODAL
+    // =========================================
+
+    function closeApptModal() {
+
+      const modal =
+        document.getElementById('appointmentModal');
+
+      if (modal) {
+
+        modal.style.display = 'none';
+
+      }
+
+      selectedRecipientRequest = null;
+
+    }
+
+    // =========================================
+    // RECIPIENT OPERATION SCHEDULING
+    // =========================================
+
+    let selectedOperationRequest = null;
+
+    // =========================================
+    // RECIPIENT ARRIVAL
+    // =========================================
+
+    let selectedRecipientArrival = null;
+// =========================================
+// HOSPITAL - CONFIRM RECIPIENT ARRIVAL
+// =========================================
+
+async function openRecipientArrival(requestId) {
+
+  if (!requestId) {
+
+    alert(
+      'Recipient request not selected.'
+    );
+
+    return;
+  }
+
+
+  try {
+
+    const result =
+      await DB.updateRequest({
+
+        request_id:
+          requestId,
+
+        status:
+          'recipient_arrived'
+
+      });
+
+
+    if (!result.success) {
+
+      alert(
+        result.message ||
+        'Unable to confirm recipient arrival.'
+      );
+
+      console.error(
+        'Recipient Arrival Error:',
+        result
+      );
+
+      return;
+    }
+
+
+    // Refresh hospital recipient requests
+
+    await showRecipientRequests();
+
+  }
+
+
+  catch (error) {
+
+    console.error(
+      'Confirm Recipient Arrival Error:',
+      error
+    );
+
+    alert(
+      'Failed to confirm recipient arrival.'
+    );
+
+  }
+
+}
+    // =========================================
+    // CLOSE RECIPIENT ARRIVAL MODAL
+    // =========================================
+
+    function closeRecipientArrivalModal() {
+
+      const modal =
+        document.getElementById(
+          'recipientArrivalModal'
+        );
+
+
+      if (modal) {
+
+        modal.style.display =
+          'none';
+
+      }
+
+
+      selectedRecipientArrival =
+        null;
+
+    }
+
+    // =========================================
+    // CONFIRM RECIPIENT ARRIVAL
+    // =========================================
+
+    async function confirmRecipientArrival() {
+
+      if (!selectedRecipientArrival) {
+
+        alert(
+          'Recipient request not selected.'
+        );
+
+        return;
+      }
+
+
+      try {
+
+        // -----------------------------------------
+        // UPDATE REQUEST STATUS
+        // -----------------------------------------
+
+        const result =
+          await DB.updateRequest({
+
+            request_id:
+              selectedRecipientArrival,
+
+            status:
+              'recipient_arrived'
+
+          });
+
+
+        // -----------------------------------------
+        // CHECK RESULT
+        // -----------------------------------------
+
+        if (!result.success) {
+
+          alert(
+
+            result.message
+            ||
+            'Unable to update recipient arrival status.'
+
+          );
+
+          console.error(
+            'Recipient Arrival Status Error:',
+            result
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------
+        // SUCCESS
+        // -----------------------------------------
+
+        alert(
+          'Recipient arrival confirmed successfully.'
+        );
+
+
+        // Close modal
+
+        closeRecipientArrivalModal();
+
+
+        // Refresh recipient requests
+
+        await showRecipientRequests();
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'Confirm Recipient Arrival Error:',
+          error
+        );
+
+
+        alert(
+          'Failed to confirm recipient arrival.'
+        );
+
+      }
+
+    }
+
+
+    // =========================================
+    // HOSPITAL - COMPLETE RECIPIENT TRANSPLANT
+    // =========================================
+
+    async function completeRecipientTransplant(
+      requestId,
+      organId
+    ) {
+
+      if (
+        !requestId ||
+        !organId
+      ) {
+
+        alert(
+          'Recipient request or organ information is missing.'
+        );
+
+        return;
+      }
+
+
+      const confirmAction =
+        confirm(
+          'Confirm that the recipient transplant operation has been completed successfully?'
+        );
+
+
+      if (!confirmAction) {
+
+        return;
+      }
+
+
+      try {
+
+        const requestResponse =
+          await DB.getRequests();
+
+
+        const requests =
+          requestResponse.requests || [];
+
+
+        const request =
+          requests.find(
+            r =>
+              parseInt(r.id)
+              ===
+              parseInt(requestId)
+          );
+
+
+        if (!request) {
+
+          alert(
+            'Recipient request not found.'
+          );
+
+          return;
+        }
+
+
+        if (
+          request.status
+          !==
+          'recipient_arrived'
+        ) {
+
+          alert(
+            'The hospital must first confirm that the recipient has arrived.'
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------
+        // MARK ORGAN AS TRANSPLANTED
+        // -----------------------------------------
+
+        const organResult =
+          await DB.markTransplanted({
+
+            organ_id:
+              organId
+
+          });
+
+
+        if (!organResult.success) {
+
+  console.error(
+    'Mark Transplanted Error:',
+    organResult
+  );
+
+  alert(
+    organResult.message ||
+    'Unable to mark the organ as transplanted.'
+  );
+
+  return;
+}
+
+
+        // -----------------------------------------
+        // COMPLETE RECIPIENT REQUEST
+        // -----------------------------------------
+
+        const requestResult =
+          await DB.updateRequest({
+
+            request_id:
+              requestId,
+
+            status:
+              'transplanted'
+
+          });
+
+
+        if (!requestResult.success) {
+
+          alert(
+            'The organ was marked as transplanted, but the recipient request could not be completed.'
+          );
+
+          console.error(
+            'Recipient Completion Status Error:',
+            requestResult
+          );
+
+          return;
+        }
+
+
+        alert(
+          'Transplant completed successfully.'
+        );
+
+
+        await showRecipientRequests();
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Complete Recipient Transplant Error:',
+          error
+        );
+
+
+        alert(
+          'Failed to complete the transplant process.'
+        );
+
+      }
+
+    }
+   
+    // =========================================
+    // OPEN OPERATION MODAL
+    // =========================================
+
+    async function openOperationSchedule(
+      requestId
+    ) {
+
+      // Store request ID
+
+      selectedOperationRequest =
+        requestId;
+
+
+      // Get modal
+
+      const modal =
+        document.getElementById(
+          'operationModal'
+        );
+
+
+      // Get subtitle
+
+      const sub =
+        document.getElementById(
+          'operationModalSub'
+        );
+
+
+      if (!modal) {
+
+        alert(
+          'Operation modal not found.'
+        );
+
+        return;
+      }
+
+
+      // Get request details
+
+      const response =
+        await DB.getRequests();
+
+
+      const requests =
+        response.requests || [];
+
+
+      const request =
+        requests.find(
+
+          r =>
+
+            parseInt(r.id)
+            ===
+            parseInt(requestId)
+
+        );
+
+
+      if (!request) {
+
+        alert(
+          'Recipient request not found.'
+        );
+
+        return;
+      }
+
+
+      // Show patient information
+
+      if (sub) {
+
+        sub.innerText =
+          'Schedule operation for ' +
+          request.patient_name +
+          ' — ' +
+          request.organ_type;
+
+      }
+
+
+      // Clear previous values
+
+      document.getElementById(
+        'operationDate'
+      ).value = '';
+
+
+      document.getElementById(
+        'operationTime'
+      ).value = '10:00';
+
+
+      document.getElementById(
+        'operationNotes'
+      ).value = '';
+
+
+      // Open modal
+
+      modal.style.display =
+        'flex';
+
+    }
+
+
+    // =========================================
+    // CLOSE OPERATION MODAL
+    // =========================================
+
+    function closeOperationModal() {
+
+      const modal =
+        document.getElementById(
+          'operationModal'
+        );
+
+
+      if (modal) {
+
+        modal.style.display =
+          'none';
+
+      }
+
+
+      selectedOperationRequest =
+        null;
+
+    }
+
+
+    // =========================================
+    // CONFIRM OPERATION SCHEDULE
+    // =========================================
+
+    async function confirmOperationSchedule() {
+
+      // Check request
+
+      if (!selectedOperationRequest) {
+
+        alert(
+          'Recipient request not selected.'
+        );
+
+        return;
+      }
+
+
+      // Get values
+
+      const date =
+        document.getElementById(
+          'operationDate'
+        ).value;
+
+
+      const time =
+        document.getElementById(
+          'operationTime'
+        ).value;
+
+
+      const notes =
+        document.getElementById(
+          'operationNotes'
+        ).value.trim();
+
+
+      // Validate date
+
+      if (!date) {
+
+        alert(
+          'Please select the operation date.'
+        );
+
+        return;
+      }
+
+
+      // Validate time
+
+      if (!time) {
+
+        alert(
+          'Please select the operation time.'
+        );
+
+        return;
+      }
+
+
+      try {
+
+        // =========================================
+        // GET REQUEST
+        // =========================================
+
+        const requestResponse =
+          await DB.getRequests();
+
+
+        const requests =
+          requestResponse.requests || [];
+
+
+        const request =
+          requests.find(
+
+            r =>
+
+              parseInt(r.id)
+              ===
+              parseInt(
+                selectedOperationRequest
+              )
+
+          );
+
+
+        if (!request) {
+
+          alert(
+            'Recipient request not found.'
+          );
+
+          return;
+        }
+
+
+        // =========================================
+        // GET HOSPITAL
+        // =========================================
+
+        const hospitalResponse =
+          await DB.getHospitals();
+
+        const hospitals =
+          Array.isArray(hospitalResponse)
+            ? hospitalResponse
+            : (
+              hospitalResponse.hospitals
+              || []
+            );
+
+        const hospital =
+          hospitals.find(
+
+            h =>
+
+              parseInt(h.id)
+              ===
+              parseInt(currentUser.id)
+
+          );
+
+
+        if (!hospital) {
+
+          alert(
+            'Hospital details not found.'
+          );
+
+          return;
+        }
+
+
+        // =========================================
+        // CREATE OPERATION APPOINTMENT
+        // =========================================
+
+        const appointmentResponse =
+          await fetch(
+            'api/appointments/addAppointment.php',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+
+                hospital_id:
+                  request.hospital_id,
+
+                user_id:
+                  request.user_id,
+
+                appt_type:
+                  'recipient_operation',
+
+                ref_id:
+                  request.id,
+
+                person_name:
+                  request.patient_name,
+
+                hospital_name:
+                  hospital.name,
+
+                hospital_email:
+                  hospital.email,
+
+                hospital_phone:
+                  hospital.phone,
+
+                hospital_address:
+                  hospital.address,
+
+                date:
+                  date,
+
+                time:
+                  time,
+
+                notes:
+                  notes ||
+                  'Recipient operation scheduled.'
+
+              })
+
+            }
+          );
+
+
+        const result =
+          await appointmentResponse.json();
+
+
+        console.log(
+          'Operation Appointment API Response:',
+          result
+        );
+
+
+        // =========================================
+        // CHECK APPOINTMENT
+        // =========================================
+
+        if (!result.success) {
+
+          alert(
+            'Operation appointment failed:\n' +
+            JSON.stringify(
+              result,
+              null,
+              2
+            )
+          );
+
+          return;
+        }
+
+
+        // =========================================
+        // UPDATE REQUEST STATUS
+        // =========================================
+
+        const statusResult =
+          await DB.updateRequest({
+
+            request_id:
+              request.id,
+
+            status:
+              'operation_scheduled'
+
+          });
+
+
+        if (!statusResult.success) {
+
+          alert(
+            'Operation appointment was created, but request status could not be updated.'
+          );
+
+          console.error(
+            'Operation Status Error:',
+            statusResult
+          );
+
+          return;
+        }
+
+
+        // =========================================
+        // SUCCESS
+        // =========================================
+
+        alert(
+          'Operation scheduled successfully!'
+        );
+
+
+        // Close modal
+
+        closeOperationModal();
+
+
+        // Refresh requests
+
+        await showRecipientRequests();
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'Operation Scheduling Error:',
+          error
+        );
+
+
+        alert(
+          'Failed to schedule operation.'
+        );
+
+      }
+
+    }
+
+    async function sendMedicalTeamReady() {
+
+      if (!medicalReadyDonorId) {
+
+        alert(
+          'Donation case not selected'
+        );
+
+        return;
+
+      }
+
+
+      const date =
+        document.getElementById(
+          'medicalReadyDate'
+        ).value;
+
+
+      const time =
+        document.getElementById(
+          'medicalReadyTime'
+        ).value;
+
+
+      if (!date || !time) {
+
+        alert(
+          'Please enter the required arrival date and time.'
+        );
+
+        return;
+
+      }
+
+
+      const button =
+        document.querySelector(
+          '#medicalTeamReadyModal .form-submit'
+        );
+
+
+      button.disabled =
+        true;
+
+
+      button.textContent =
+        'Sending...';
+
+
+      try {
+
+        const response =
+          await fetch(
+
+            'api/notification/sendMedicalTeamReady.php',
+
+            {
+
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+
+                donor_id:
+                  medicalReadyDonorId,
+
+                hospital_id:
+                  currentUser.id,
+
+                arrival_date:
+                  date,
+
+                arrival_time:
+                  time
+
+              })
+
+            }
+
+          );
+
+
+        const data =
+          await response.json();
+
+
+        if (data.success) {
+
+          closeMedicalTeamReadyModal();
+
+
+          alert(
+            'Urgent medical team ready notification sent to the family.'
+          );
+
+
+          await showDonorRequests(false);
+
+        }
+
+        else {
+
+          alert(
+            data.message ||
+            'Failed to send notification.'
+          );
+
+        }
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'Medical team ready error:',
+          error
+        );
+
+
+        alert(
+          'Server connection failed.'
+        );
+
+      }
+
+      finally {
+
+        button.disabled =
+          false;
+
+
+        button.textContent =
+          'Send Urgent Notification →';
+
+      }
+
+    }
+
+
+    // =========================================
+    // SCHEDULE APPOINTMENT
+    // =========================================
+
+    async function scheduleDonorAppointment(
+      donorId,
+      date,
+      time
+    ) {
+
+      const donorResponse =
+        await DB.getDonors();
+
+
+      const donors =
+        Array.isArray(donorResponse)
+          ? donorResponse
+          : donorResponse.donors || [];
+
+
+      const donor =
+        donors.find(
+
+          d =>
+
+            parseInt(d.id)
+            ===
+            parseInt(donorId)
+
+        );
+
+
+      if (!donor) {
+
+        alert(
+          'Donor not found'
+        );
+
+        return;
+
+      }
+
+
+      const hospitalResponse =
+        await DB.getHospitals();
+
+      const hospitals =
+        Array.isArray(hospitalResponse)
+          ? hospitalResponse
+          : (
+            hospitalResponse.hospitals
+            || []
+          );
+
+      const hospital =
+        hospitals.find(
+          h =>
+            parseInt(h.id)
+            ===
+            parseInt(donor.hospital_id)
+        );
+
+
+      const appointmentResponse =
+        await fetch(
+
+          'api/appointments/addAppointment.php',
+
+          {
+
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json'
+            },
+
+            body: JSON.stringify({
+
+              hospital_id:
+                donor.hospital_id,
+
+              user_id:
+                donor.user_id,
+
+              appt_type:
+                'donor_verification',
+
+              ref_id:
+                donor.id,
+
+              person_name:
+                donor.name,
+
+              hospital_name:
+                hospital.name,
+
+              hospital_email:
+                hospital.email,
+
+              hospital_phone:
+                hospital.phone,
+
+              hospital_address:
+                hospital.address,
+
+              date:
+                date,
+
+              time:
+                time,
+
+              notes:
+                'Offline donor verification'
+
+            })
+
+          }
+
+        );
+
+
+      const appointmentData =
+        await appointmentResponse.json();
+
+
+      console.log(
+        appointmentData
+      );
+
+
+      const updateResponse =
+        await fetch(
+
+          'api/donors/updateDonor.php',
+
+          {
+
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json'
+            },
+
+            body: JSON.stringify({
+
+              id:
+                donorId,
+
+              status:
+                'appointment_scheduled'
+
+            })
+
+          }
+
+        );
+
+
+      const updateData =
+        await updateResponse.json();
+
+
+      console.log(
+        updateData
+      );
+
+
+      alert(
+        'Appointment Scheduled'
+      );
+
+
+      await showDonorRequests(false);
+
+    }
+
+
+    // =========================================
+    // FINAL DONOR DECISION
+    // =========================================
+
+    async function updateFinalDonorStatus(
+  id,
+  status
+) {
+
+  try {
+
+    const response =
+      await fetch(
+
+        'api/donors/updateDonor.php',
+
+        {
+
+          method: 'POST',
+
+          headers: {
+            'Content-Type':
+              'application/json'
+          },
+
+          body: JSON.stringify({
+
+            id:
+              id,
+
+            status:
+              status
+
+          })
+
+        }
+
+      );
+
+
+    const data =
+      await response.json();
+
+
+    console.log(data);
+
+
+    if (data.success) {
+
+  if (
+    status ===
+    'donor_accepted'
+  ) {
+
+    alert(
+      'Donor Accepted'
+    );
+
+  }
+
+  else if (
+    status ===
+    'family_arrived'
+  ) {
+
+    alert(
+      'Donor Arrival Confirmed'
+    );
+
+  }
+
+  else if (
+    status ===
+    'donor_rejected'
+  ) {
+
+    alert(
+      'Donor Rejected'
+    );
+
+  }
+
+  else if (
+    status ===
+    'organ_donated'
+  ) {
+
+    alert(
+      'Donation Completed'
+    );
+
+  }
+
+
+  await showDonorRequests(false);
+
+}
+    else {
+
+      alert(
+        data.message ||
+        'Failed to update donor'
+      );
+
+    }
+
+  }
+
+  catch (error) {
+
+    console.error(
+      'Update Final Donor Status Error:',
+      error
+    );
+
+    alert(
+      'Failed to update donor status.'
+    );
+
+  }
+
+}
+
+    // =========================================
+    // LOAD NOTIFICATION COUNT
+    // =========================================
+
+    async function loadNotificationCount() {
+
+      const response =
+        await fetch(
+
+          `api/notification/getNotifications.php?hospital_id=${currentUser.id}`
+
+        );
+
+
+      const data =
+        await response.json();
+
+
+      const notifications =
+        data.notifications || [];
+
+
+      const unreadCount =
+        notifications.filter(
+
+          notif =>
+            notif.status ===
+            'unread'
+
+        ).length;
+
+
+      const badge =
+        document.getElementById(
+          'notifCount'
+        );
+
+
+      if (!badge) {
+
+        return;
+
+      }
+
+
+      if (unreadCount <= 0) {
+
+        badge.style.display =
+          'none';
+
+        return;
+
+      }
+
+
+      badge.innerText =
+        unreadCount;
+
+
+      badge.style.display =
+        'flex';
+
+    }
+
+    // =========================================
+    // LOAD DONOR REQUEST BADGE
+    // =========================================
+
+    async function loadDonorRequestBadge() {
+
+      // Only hospitals need this badge
+      if (
+        !currentUser ||
+        currentUser.type !== 'hospital'
+      ) {
+        return;
+      }
+
+      const badge =
+        document.getElementById(
+          'donorRequestCount'
+        );
+
+      if (!badge) {
+        return;
+      }
+
+      try {
+
+        // Get donors from database
+        const response =
+          await DB.getDonors();
+
+        let donors = [];
+
+        if (
+          response &&
+          response.success === true &&
+          Array.isArray(response.donors)
+        ) {
+          donors = response.donors;
+        }
+        else if (
+          Array.isArray(response)
+        ) {
+          donors = response;
+        }
+        else {
+          badge.style.display = 'none';
+          return;
+        }
+
+
+        // Only donors assigned to this hospital
+        const myDonors =
+          donors.filter(
+            donor =>
+              String(donor.hospital_id) ===
+              String(currentUser.id)
+          );
+
+
+        // =====================================
+        // COUNT UNSEEN DONOR REQUESTS
+        // =====================================
+
+        const unseenDonors =
+          myDonors.filter(
+            donor =>
+              String(donor.is_seen) === '0'
+          );
+
+
+        // No unseen requests
+        if (
+          unseenDonors.length === 0
+        ) {
+          badge.style.display = 'none';
+          return;
+        }
+
+
+        // =====================================
+        // SHOW BADGE
+        // =====================================
+
+        badge.innerText =
+          String(unseenDonors.length);
+
+        badge.style.display =
+          'flex';
+
+      }
+      catch (error) {
+
+        console.error(
+          'Donor Request Badge Error:',
+          error
+        );
+
+        badge.style.display =
+          'none';
+      }
+    }
+
+    // =========================================
+    // LOAD USER DONOR STATUS BADGE
+    // =========================================
+
+    async function loadUserDonorStatusBadge() {
+
+      // Only normal users need this badge
+      if (
+        !currentUser ||
+        currentUser.type !== 'user'
+      ) {
+        return;
+      }
+
+
+      const badge =
+        document.getElementById(
+          'donorStatusCount'
+        );
+
+
+      if (!badge) {
+        return;
+      }
+
+
+      try {
+
+        // Get donors from database
+        const response =
+          await DB.getDonors();
+
+
+        let donors = [];
+
+
+        if (
+          response &&
+          response.success === true &&
+          Array.isArray(response.donors)
+        ) {
+
+          donors =
+            response.donors;
+
+        }
+
+        else if (
+          Array.isArray(response)
+        ) {
+
+          donors =
+            response;
+
+        }
+
+        else {
+
+          badge.style.display =
+            'none';
+
+          return;
+
+        }
+
+
+        // =====================================
+        // ONLY THIS USER'S DONOR RECORD
+        // =====================================
+
+        const myDonors =
+          donors.filter(
+
+            donor =>
+
+              String(donor.user_id) ===
+              String(currentUser.id)
+
+          );
+
+
+        // =====================================
+        // COUNT UNSEEN STATUS UPDATES
+        // =====================================
+
+        const unseenDonors =
+          myDonors.filter(
+
+            donor =>
+
+              String(donor.user_is_seen) ===
+              '0'
+
+          );
+
+
+        // No new status update
+        if (
+          unseenDonors.length === 0
+        ) {
+
+          badge.style.display =
+            'none';
+
+          return;
+
+        }
+
+
+        // =====================================
+        // SHOW BADGE
+        // =====================================
+
+        badge.innerText =
+          String(unseenDonors.length);
+
+        badge.style.display =
+          'flex';
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'User Donor Status Badge Error:',
+          error
+        );
+
+        badge.style.display =
+          'none';
+
+      }
+
+    }
+
+    // =========================================
+    // HOSPITAL NOTIFICATIONS
+    // =========================================
+
+    async function showNotifications() {
+
+      setActive('notifyBtn');
+
+
+      await fetch(
+
+        'api/notification/readNotifications.php',
+
+        {
+
+          method: 'POST',
+
+          headers: {
+            'Content-Type':
+              'application/x-www-form-urlencoded'
+          },
+
+          body:
+            `hospital_id=${currentUser.id}`
+
+        }
+
+      );
+
+
+      loadNotificationCount();
+
+
+      const response =
+        await fetch(
+
+          `api/notification/getNotifications.php?hospital_id=${currentUser.id}`
+
+        );
+
+
+      const data =
+        await response.json();
+
+
+      const notifications =
+        data.notifications || [];
+
+
+      if (
+        notifications.length ===
+        0
+      ) {
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+          <button
+            class="back-btn"
+            onclick="showHospitalOverview()">
+
+            ← Back to Overview
+
+          </button>
+
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              🔔
+            </div>
+
+            <h3>
+              No notifications
+            </h3>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      document.getElementById(
+        'dashMain'
+      ).innerHTML = `
+
+        <button
+          class="back-btn"
+          onclick="showHospitalOverview()">
+
+          ← Back to Overview
+
+        </button>
+
+
+        <div class="request-grid">
+
+          ${notifications.map(notif => `
+
+            <div class="profile-card">
+
+              <h3>
+                🚨 Emergency Donation Alert
+              </h3>
+
+              <br>
+
+              <p>
+
+                <strong>
+                  Organ:
+                </strong>
+
+                ${notif.organ_type}
+
+              </p>
+
+
+              <p>
+
+                <strong>
+                  Message:
+                </strong>
+
+                ${notif.message}
+
+              </p>
+
+
+              <p>
+
+                <strong>
+                  Time:
+                </strong>
+
+                ${notif.created_at}
+
+              </p>
+
+            </div>
+
+          `).join('')}
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // USER NOTIFICATIONS
+    // =========================================
+
+    async function showUserNotifications() {
+
+      setActive('notifyBtn');
+
+
+      const response =
+        await DB.getUserNotifications(
+          currentUser.id
+        );
+
+
+      const notifications =
+        response.notifications || [];
+
+
+      if (
+        notifications.length ===
+        0
+      ) {
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              🔔
+            </div>
+
+            <h3>
+              No notifications
+            </h3>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      document.getElementById(
+        'dashMain'
+      ).innerHTML = `
+
+        <div class="request-grid">
+
+          ${notifications.map(notif => `
+
+            <div class="profile-card">
+
+              <h3>
+                🔔 Notification
+              </h3>
+
+              <br>
+
+              <p>
+                ${notif.message}
+              </p>
+
+              <br>
+
+              <p style="color:#666;">
+                ${notif.created_at}
+              </p>
+
+            </div>
+
+          `).join('')}
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // CHECK USER UNREAD NOTIFICATIONS
+    // =========================================
+
+    async function checkUnreadNotifications() {
+
+      if (
+        currentUser.type !==
+        'user'
+      ) {
+
+        return;
+
+      }
+
+
+      const response =
+        await DB.getUserNotifications(
+          currentUser.id
+        );
+
+
+      const notifications =
+        response.notifications || [];
+
+
+      const unreadNotifications =
+        notifications.filter(
+
+          notif =>
+            notif.status ===
+            'unread'
+
+        );
+
+
+      if (
+        unreadNotifications.length ===
+        0
+      ) {
+
+        return;
+
+      }
+
+
+      const latest =
+        unreadNotifications[0];
+
+
+      alert(
+        "🎉 " +
+        latest.message
+      );
+
+
+      await DB.markUserNotificationsRead(
+        currentUser.id
+      );
+
+    }
+
+
+    // =========================================
+    // INVENTORY
+    // =========================================
+
+    async function showInventory() {
+
+      setActive('inventoryBtn');
+
+
+      const response =
+        await DB.getOrgans();
+
+
+      const organs =
+        response.organs || [];
+
+
+      const myOrgans =
+        organs.filter(
+
+          organ =>
+
+            parseInt(organ.hospital_id)
+            ===
+            parseInt(currentUser.id)
+
+        );
+
+
+      let html = `
+
+        <button
+          class="back-btn"
+          onclick="showHospitalOverview()">
+
+          ← Back to Overview
+
+        </button>
+
+
+        <div class="profile-card">
+
+          <button
+            class="btn-primary"
+            onclick="openOrganModal()">
+
+            + Add Organ
+
+          </button>
+
+          <br>
+          <br>
+
+      `;
+
+
+      if (
+        myOrgans.length ===
+        0
+      ) {
+
+        html += `
+
+          <div class="empty-state">
+
+            No available organs
+
+          </div>
+
+        `;
+
+      }
+
+      else {
+
+        myOrgans.forEach(
+          organ => {
+
+            html += `
+
+              <div
+                style="
+                  padding:16px;
+                  border:1px solid #eee;
+                  border-radius:12px;
+                  margin-bottom:12px;
+                "
+              >
+
+                <h3>
+                  ${organ.type}
+                </h3>
+
+
+                <p>
+
+                  Blood Group:
+                  ${organ.blood_group}
+
+                </p>
+
+
+                <p>
+
+                  Donor Age:
+                  ${organ.donor_age}
+                  years
+
+                </p>
+
+
+                <p>
+
+                  Organ Condition:
+
+                  ${organ.organ_condition ||
+              'Pending Medical Assessment'
+              }
+
+                </p>
+
+
+                <p>
+
+                  Viability:
+
+                  ${organ.viability_hours
+                ? organ.viability_hours +
+                ' hours'
+                : 'Not assessed'
+              }
+
+                </p>
+
+
+                <p>
+
+                  Assessment Notes:
+
+                  ${organ.assessment_notes ||
+              'Medical assessment pending'
+              }
+
+                </p>
+
+
+                <p>
+
+                  Status:
+                  ${organ.status}
+
+                </p>
+
+
+               ${organ.status === "pending_assessment"
+                ? `
+        <button
+          class="btn-primary"
+          style="margin-top:15px;"
+          onclick="openOrganAssessmentModal(${organ.id})"
+        >
+          🩺 Assess Organ
+        </button>
+      `
+                : organ.status === "available"
+                  ? `
+          <span
+            class="status available"
+            style="
+              display:inline-block;
+              margin-top:15px;
+            "
+          >
+            ✅ Assessment Completed
+          </span>
+        `
+                  : ""
+              }
+
+              </div>
+
+            `;
+
+          }
+        );
+
+      }
+
+
+      html += `
+        </div>
+      `;
+
+
+      document.getElementById(
+        'dashMain'
+      ).innerHTML =
+        html;
+
+    }
+
+
+    // =========================================
+    // ORGAN MEDICAL ASSESSMENT
+    // NEW
+    // =========================================
+
+    let assessmentOrganId =
+      null;
+
+
+    async function openOrganAssessmentModal(
+      organId
+    ) {
+
+      assessmentOrganId =
+        organId;
+
+
+      try {
+
+        const response =
+          await DB.getOrgans();
+
+
+        const organs =
+          response.organs || [];
+
+
+        const organ =
+          organs.find(
+
+            item =>
+
+              parseInt(item.id)
+              ===
+              parseInt(organId)
+
+          );
+
+
+        if (!organ) {
+
+          alert(
+            'Organ information not found'
+          );
+
+          return;
+
+        }
+
+
+        // ORGAN NAME
+
+        document.getElementById(
+          'assessmentOrganName'
+        ).value =
+          organ.type || '';
+
+
+        // BLOOD GROUP
+
+        document.getElementById(
+          'assessmentBloodGroup'
+        ).value =
+          organ.blood_group || '';
+
+
+        // DONOR AGE
+
+        document.getElementById(
+          'assessmentDonorAge'
+        ).value =
+          organ.donor_age || '';
+
+
+        // RESET CONDITION
+
+        document.getElementById(
+          'assessmentCondition'
+        ).value =
+          '';
+
+
+        // RESET VIABILITY
+
+        document.getElementById(
+          'assessmentViability'
+        ).value =
+          '';
+
+
+        // RESET NOTES
+
+        document.getElementById(
+          'assessmentNotes'
+        ).value =
+          '';
+
+
+        // OPEN MODAL
+
+        document.getElementById(
+          'organAssessmentModal'
+        ).style.display =
+          'flex';
+
+      }
+
+      catch (error) {
+
+        console.error(error);
+
+
+        alert(
+          'Unable to load organ information'
+        );
+
+      }
+
+    }
+
+
+    function closeOrganAssessmentModal() {
+
+      document.getElementById(
+        'organAssessmentModal'
+      ).style.display =
+        'none';
+
+
+      assessmentOrganId =
+        null;
+
+    }
+
+
+    async function saveOrganAssessment() {
+
+      if (!assessmentOrganId) {
+
+        alert(
+          'No organ selected'
+        );
+
+        return;
+
+      }
+
+
+      const condition =
+        document.getElementById(
+          'assessmentCondition'
+        ).value.trim();
+
+
+      const viability =
+        document.getElementById(
+          'assessmentViability'
+        ).value.trim();
+
+
+      const notes =
+        document.getElementById(
+          'assessmentNotes'
+        ).value.trim();
+
+
+      // =====================================
+      // VALIDATION
+      // =====================================
+
+      if (!condition) {
+
+        alert(
+          'Please select the organ condition'
+        );
+
+        return;
+
+      }
+
+
+      if (
+        !viability ||
+        parseInt(viability) <= 0
+      ) {
+
+        alert(
+          'Please enter a valid viability in hours'
+        );
+
+        return;
+
+      }
+
+
+      if (!notes) {
+
+        alert(
+          'Please enter assessment notes'
+        );
+
+        return;
+
+      }
+
+
+      try {
+
+        const response =
+          await fetch(
+
+            'api/organs/updateOrganAssessment.php',
+
+            {
+
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+
+                organ_id:
+                  assessmentOrganId,
+
+                organ_condition:
+                  condition,
+
+                viability_hours:
+                  parseInt(viability),
+
+                assessment_notes:
+                  notes
+
+              })
+
+            }
+
+          );
+
+
+        const result =
+          await response.json();
+
+
+        console.log(
+          'Assessment Result:',
+          result
+        );
+
+
+        if (result.success) {
+
+          alert(
+            'Medical assessment saved successfully'
+          );
+
+
+          closeOrganAssessmentModal();
+
+
+          await showInventory();
+
+        }
+
+        else {
+
+          alert(
+
+            result.message ||
+            'Unable to save medical assessment'
+
+          );
+
+        }
+
+      }
+
+      catch (error) {
+
+        console.error(error);
+
+
+        alert(
+          'Server error while saving medical assessment'
+        );
+
+      }
+
+    }
+
+
+    // =========================================
+    // ORGAN HISTORY
+    // =========================================
+
+    async function showOrganHistory() {
+
+      setActive('overviewBtn');
+
+
+      const response =
+        await DB.getOrgans();
+
+
+      const organs =
+        response.organs || [];
+
+
+      const historyOrgans =
+        organs.filter(
+
+          organ =>
+
+            parseInt(organ.hospital_id)
+            ===
+            parseInt(currentUser.id)
+
+            &&
+
+            (
+              organ.status ===
+              'booked'
+
+              ||
+
+              organ.status ===
+              'transplanted'
+            )
+
+        ).reverse();
+
+
+      if (
+        historyOrgans.length ===
+        0
+      ) {
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+          <button
+            class="back-btn"
+            onclick="showHospitalOverview()">
+
+            ← Back to Overview
+
+          </button>
+
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              🫀
+            </div>
+
+            <h3>
+              No organ history
+            </h3>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      document.getElementById(
+        'dashMain'
+      ).innerHTML = `
+
+        <button
+          class="back-btn"
+          onclick="showHospitalOverview()">
+
+          ← Back to Overview
+
+        </button>
+
+
+        <div class="request-grid">
+
+          ${historyOrgans.map(
+        organ => `
+
+            <div class="profile-card">
+
+              <h3>
+                ${organ.type}
+              </h3>
+
+              <br>
+
+
+              <p>
+
+                <strong>
+                  Blood Group:
+                </strong>
+
+                ${organ.blood_group}
+
+              </p>
+
+
+              <p>
+
+                <strong>
+                  Donor Age:
+                </strong>
+
+                ${organ.donor_age}
+
+              </p>
+
+
+              <p>
+
+                <strong>
+                  Status:
+                </strong>
+
+                ${organ.status}
+
+              </p>
+
+
+              <p>
+
+                <strong>
+                  Posted On:
+                </strong>
+
+                ${organ.posted_on}
+
+              </p>
+
+
+              ${organ.status ===
+            'booked'
+
+            ? `
+
+                    <button
+                      class="btn-primary"
+                      style="margin-top:20px;"
+                      onclick="
+                        markAsTransplanted(
+                          ${organ.id}
+                        )
+                      ">
+
+                      Mark As Transplanted
+
+                    </button>
+
+                  `
+
+            : `
+
+                    <button
+                      class="btn-secondary"
+                      disabled
+                      style="margin-top:20px;">
+
+                      Transplanted Successfully
+
+                    </button>
+
+                  `
+          }
+
+            </div>
+
+          `
+      ).join('')}
+
+        </div>
+
+      `;
+
+    }
+
+
+    // =========================================
+    // TRANSPLANTED ORGAN
+    // =========================================
+
+    async function markAsTransplanted(
+      organId
+    ) {
+
+      const result =
+        await DB.markTransplanted({
+
+          organ_id:
+            organId
+
+        });
+
+
+      if (result.success) {
+
+        alert(
+          'Organ marked as transplanted'
+        );
+
+
+        await showOrganHistory();
+
+      }
+
+      else {
+
+        alert(
+          'Failed to update organ'
+        );
+
+      }
+
+    }
+
+
+    // =========================================
+    // RECIPIENT REQUESTS
+    // =========================================
+
+    // =========================================
+    // HOSPITAL RECIPIENT REQUEST BADGE
+    // =========================================
+
+    async function loadHospitalRecipientRequestBadge() {
+
+      // Only hospitals need this badge
+      if (
+        !currentUser ||
+        currentUser.type !== 'hospital'
+      ) {
+        return;
+      }
+
+      const badge =
+        document.getElementById(
+          'recipientRequestCount'
+        );
+
+      if (!badge) {
+        return;
+      }
+
+      try {
+
+        const response =
+          await fetch(
+            'api/requests/getHospitalRequestBadge.php',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+                hospital_id:
+                  currentUser.id
+              })
+            }
+          );
+
+        const result =
+          await response.json();
+
+        if (
+          !result.success ||
+          !result.count
+        ) {
+
+          badge.innerText = '';
+          badge.style.display = 'none';
+
+          return;
+        }
+
+        badge.innerText =
+          result.count;
+
+        badge.style.display =
+          'flex';
+
+      } catch (error) {
+
+        console.error(
+          'Hospital Recipient Request Badge Error:',
+          error
+        );
+
+        badge.style.display =
+          'none';
+      }
+    }
+
+
+    // =========================================================
+    // HOSPITAL - RECIPIENT REQUESTS
+    // =========================================================
+
+    async function showRecipientRequests() {
+
+      // -------------------------------------------------------
+      // Hide notification badge
+      // -------------------------------------------------------
+
+      const recipientBadge =
+        document.getElementById('recipientRequestCount');
+
+      if (recipientBadge) {
+        recipientBadge.innerText = '';
+        recipientBadge.style.display = 'none';
+      }
+
+
+      // -------------------------------------------------------
+      // Mark requests as seen
+      // -------------------------------------------------------
+
+      try {
+
+        await fetch(
+          'api/requests/markHospitalRequestsSeen.php',
+          {
+            method: 'POST',
+
+            headers: {
+              'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+              hospital_id: currentUser.id
+            })
+          }
+        );
+
+      } catch (error) {
+
+        console.error(
+          'Mark Hospital Recipient Requests Seen Error:',
+          error
+        );
+
+      }
+
+
+      setActive('recipientBtn');
+
+
+      // -------------------------------------------------------
+      // Get requests
+      // -------------------------------------------------------
+
+      try {
+
+        const response =
+          await DB.getRequests();
+
+        const requests =
+          response.requests || [];
+
+
+        // -----------------------------------------------------
+        // Only this hospital's requests
+        // -----------------------------------------------------
+
+        const myRequests =
+          requests.filter(
+            request =>
+              parseInt(request.hospital_id)
+              ===
+              parseInt(currentUser.id)
+          );
+
+
+        // -----------------------------------------------------
+        // No requests
+        // -----------------------------------------------------
+
+        if (myRequests.length === 0) {
+
+          document.getElementById(
+            'dashMain'
+          ).innerHTML = `
+
+        <button
+          class="back-btn"
+          onclick="showHospitalOverview()"
+        >
+          ← Back to Overview
+        </button>
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            📋
+          </div>
+
+          <h3>
+            No recipient requests
+          </h3>
+
+        </div>
+
+      `;
+
+          return;
+        }
+
+
+        // -----------------------------------------------------
+        // Render requests
+        // -----------------------------------------------------
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+      <button
+        class="back-btn"
+        onclick="showHospitalOverview()"
+      >
+        ← Back to Overview
+      </button>
+
+
+      <div class="request-grid">
+
+        ${myRequests.map(req => `
+
+          <div class="profile-card">
+
+            <h3>
+              ${req.organ_type || 'Organ'}
+            </h3>
+
+            <br>
+
+
+            <p>
+
+              <strong>
+                Patient:
+              </strong>
+
+              ${req.patient_name || 'N/A'}
+
+            </p>
+
+
+            <p>
+
+              <strong>
+                Blood Group:
+              </strong>
+
+              ${req.blood_group || 'N/A'}
+
+            </p>
+
+
+            <p>
+
+              <strong>
+                Status:
+              </strong>
+
+              <span
+                class="status ${req.status || ''}"
+              >
+                ${req.status || 'unknown'}
+              </span>
+
+            </p>
+
+
+      // =========================================
+                 PENDING
+      //    ========================================= 
+
+            ${req.status === 'pending'
+
+            ? `
+
+                <div
+                  style="
+                    margin-top:20px;
+                  "
+                >
+
+                  <button
+                    class="btn-primary"
+                    onclick="
+                      openRecipientVerification(
+                        ${req.id}
+                      )
+                    "
+                  >
+                    Verify Recipient
+                  </button>
+
+                </div>
+
+              `
+
+
+            //   =========================================
+            //     VERIFICATION APPOINTMENT SCHEDULED
+            //      ========================================= -->
+
+
+            : (
+              req.status === 'appointment_scheduled' ||
+              req.status === 'appointment_schedule'
+            )
+
+              ? `
+
+  <div
+    style="
+      display:flex;
+      gap:12px;
+      margin-top:20px;
+      width:100%;
+    "
+  >
+
+    <button
+      class="btn-primary"
+      style="
+        flex:1;
+        padding:12px 18px;
+        font-weight:600;
+      "
+      onclick="
+        updateRequestStatus(
+          ${req.id},
+          ${req.organ_id},
+          'approved'
+        )
+      "
+    >
+      ✓ Accept
+    </button>
+
+
+    <button
+      class="btn-ghost"
+      style="
+        flex:1;
+        padding:12px 18px;
+        font-weight:600;
+      "
+      onclick="
+        updateRequestStatus(
+          ${req.id},
+          ${req.organ_id},
+          'rejected'
+        )
+      "
+    >
+      ✕ Reject
+    </button>
+
+  </div>
+
+`
+
+              // =========================================
+              //     APPROVED
+              //     ========================================= -->
+
+              : req.status === 'approved'
+
+                ? `
+
+                <div
+                  style="
+                    margin-top:20px;
+                  "
+                >
+
+                  <button
+                    class="btn-primary"
+                    onclick="
+                      openOperationSchedule(
+                        ${req.id}
+                      )
+                    "
+                  >
+                    Schedule Operation
+                  </button>
+
+                </div>
+
+              `
+
+
+                // =========================================
+                //     OPERATION SCHEDULED
+                //                   ========================================= -->
+
+                : req.status === 'operation_scheduled'
+
+? `
+
+  <div style="
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:rgba(76,175,80,0.10);
+    border:1px solid rgba(76,175,80,0.30);
+  ">
+
+    <strong>
+      📅 Operation Scheduled
+    </strong>
+
+    <p style="margin-top:8px;">
+      The transplant operation has been scheduled.
+      Waiting for the recipient to report arrival.
+    </p>
+
+    <button
+      class="btn-secondary"
+      disabled
+      style="margin-top:15px;">
+
+      WAITING FOR RECIPIENT
+
+    </button>
+
+  </div>
+
+`
+
+: req.status === 'recipient_arrival_re'
+
+                    ? `
+
+  <div style="
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:rgba(255,193,7,0.10);
+    border:1px solid rgba(255,193,7,0.30);
+  ">
+
+    <strong>
+      🏥 Recipient Reports Arrival
+    </strong>
+
+    <p style="margin-top:8px;">
+      The recipient has reported that they have arrived
+      at the hospital. Please physically verify the arrival.
+    </p>
+
+    <button
+      class="btn-primary"
+      style="margin-top:15px;"
+      onclick="openRecipientArrival(${req.id})">
+
+      🏥 Recipient Arrived at Hospital
+
+    </button>
+
+  </div>
+
+`
+
+                    : req.status === 'recipient_arrived'
+
+                      ? `
+
+  <div style="
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:rgba(76,175,80,0.10);
+    border:1px solid rgba(76,175,80,0.30);
+  ">
+
+    <strong>
+      🏥 Recipient Arrival Confirmed
+    </strong>
+
+    <p style="margin-top:8px;">
+      The recipient has been physically verified
+      at the hospital.
+    </p>
+
+    <button
+      class="btn-primary"
+      style="margin-top:15px;"
+      onclick="
+        completeRecipientTransplant(
+          ${req.id},
+          ${req.organ_id}
+        )
+      ">
+
+      🫀 Transplanted
+
+    </button>
+
+  </div>
+
+`
+
+                      : req.status === 'transplanted'
+
+                        ? `
+
+  <div style="
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:rgba(76,175,80,0.10);
+    border:1px solid rgba(76,175,80,0.30);
+  ">
+
+    <strong>
+      ✅ Transplant Completed
+    </strong>
+
+    <button
+      class="btn-secondary"
+      disabled
+      style="margin-top:15px;">
+
+      ✓ TRANSPLANT COMPLETED
+
+    </button>
+
+  </div>
+
+`
+
+                        // =========================================
+                        //     ARRIVED
+                        //     ========================================= -->
+
+                        : req.status === 'arrived'
+
+                          ? `
+
+  <div
+    style="
+      margin-top:20px;
+    "
+  >
+
+    <button
+      class="btn-secondary"
+      disabled
+    >
+      RECIPIENT ARRIVED
+    </button>
+
+  </div>
+
+`
+                          // =========================================
+                          //     REJECTED
+                          //     ========================================= -->
+
+                          : req.status === 'rejected'
+
+                            ? `
+
+                <div
+                  style="
+                    margin-top:20px;
+                  "
+                >
+
+                  <button
+                    class="btn-secondary"
+                    disabled
+                  >
+                    REJECTED
+                  </button>
+
+                </div>
+
+              `
+
+
+                            // =========================================
+                            //     OTHER STATUS
+                            //     ========================================= -->
+
+                            : `
+
+                <div
+                  style="
+                    margin-top:20px;
+                  "
+                >
+
+                  <button
+                    class="btn-secondary"
+                    disabled
+                  >
+                    ${(req.status || 'unknown').toUpperCase()}
+                  </button>
+
+                </div>
+
+              `
+          }
+
+          </div>
+
+        `).join('')}
+
+      </div>
+
+    `;
+
+      }
+
+      catch (error) {
+
+        console.error(
+          'Show Recipient Requests Error:',
+          error
+        );
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          ⚠️
+        </div>
+
+        <h3>
+          Failed to load recipient requests
+        </h3>
+
+        <p>
+          Please try again.
+        </p>
+
+      </div>
+
+    `;
+
+      }
+
+    }
+
+
+    // =========================================================
+    // RECIPIENT VERIFICATION APPOINTMENT
+    // =========================================================
+
+    let selectedRecipientRequest = null;
+
+
+    function openRecipientVerification(requestId) {
+
+      selectedRecipientRequest =
+        requestId;
+
+
+      const modal =
+        document.getElementById(
+          'appointmentModal'
+        );
+
+
+      const sub =
+        document.getElementById(
+          'apptModalSub'
+        );
+
+
+      if (!modal) {
+
+        alert(
+          'Appointment modal not found.'
+        );
+
+        return;
+      }
+
+
+      if (sub) {
+
+        sub.innerText =
+          'Schedule an offline verification appointment for this recipient.';
+
+      }
+
+
+      const dateInput =
+        document.getElementById(
+          'apptDate'
+        );
+
+
+      const timeInput =
+        document.getElementById(
+          'apptTime'
+        );
+
+
+      const notesInput =
+        document.getElementById(
+          'apptNotes'
+        );
+
+
+      if (dateInput) {
+        dateInput.value = '';
+      }
+
+
+      if (timeInput) {
+        timeInput.value = '10:00';
+      }
+
+
+      if (notesInput) {
+
+        notesInput.value =
+          'Bring certificate, registration and required medical documents for offline verification.';
+
+      }
+
+
+      modal.style.display =
+        'flex';
+
+    }
+
+    // =========================================================
+    // CONFIRM RECIPIENT VERIFICATION APPOINTMENT
+    // =========================================================
+
+    async function confirmAppointment() {
+
+      if (!selectedRecipientRequest) {
+
+        alert(
+          'Recipient request not selected.'
+        );
+
+        return;
+      }
+
+
+      const date =
+        document.getElementById(
+          'apptDate'
+        ).value;
+
+
+      const time =
+        document.getElementById(
+          'apptTime'
+        ).value;
+
+
+      const notes =
+        document.getElementById(
+          'apptNotes'
+        ).value.trim();
+
+
+      // -------------------------------------------------------
+      // Validation
+      // -------------------------------------------------------
+
+      if (!date) {
+
+        alert(
+          'Please select an appointment date.'
+        );
+
+        return;
+      }
+
+
+      if (!time) {
+
+        alert(
+          'Please select an appointment time.'
+        );
+
+        return;
+      }
+
+
+      try {
+
+        // -----------------------------------------------------
+        // Get recipient request
+        // -----------------------------------------------------
+
+        const requestResponse =
+          await DB.getRequests();
+
+
+        const requests =
+          requestResponse.requests || [];
+
+
+        const request =
+          requests.find(
+            r =>
+              parseInt(r.id)
+              ===
+              parseInt(
+                selectedRecipientRequest
+              )
+          );
+
+
+        if (!request) {
+
+          alert(
+            'Recipient request not found.'
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------------------
+        // Get hospital
+        // -----------------------------------------------------
+
+        const hospitalResponse =
+          await DB.getHospitals();
+
+
+        const hospitals =
+          Array.isArray(hospitalResponse)
+            ? hospitalResponse
+            : (
+              hospitalResponse.hospitals
+              || []
+            );
+
+
+        const hospital =
+          hospitals.find(
+            h =>
+              parseInt(h.id)
+              ===
+              parseInt(currentUser.id)
+          );
+
+
+        if (!hospital) {
+
+          alert(
+            'Hospital details not found.'
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------------------
+        // Create appointment
+        // -----------------------------------------------------
+
+        const appointmentResponse =
+          await fetch(
+            'api/appointments/addAppointment.php',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json'
+              },
+
+              body: JSON.stringify({
+
+                hospital_id:
+                  request.hospital_id,
+
+                user_id:
+                  request.user_id,
+
+                appt_type:
+                  'recipient_verification',
+
+                ref_id:
+                  request.id,
+
+                person_name:
+                  request.patient_name,
+
+                hospital_name:
+                  hospital.name,
+
+                hospital_email:
+                  hospital.email,
+
+                hospital_phone:
+                  hospital.phone,
+
+                hospital_address:
+                  hospital.address,
+
+                date:
+                  date,
+
+                time:
+                  time,
+
+                notes:
+                  notes ||
+                  'Offline recipient verification appointment.'
+
+              })
+            }
+          );
+
+
+        const result =
+          await appointmentResponse.json();
+
+
+        console.log(
+          'Recipient Verification Appointment:',
+          result
+        );
+
+
+        // -----------------------------------------------------
+        // Appointment failed
+        // -----------------------------------------------------
+
+        if (!result.success) {
+
+          alert(
+            result.message ||
+            'Failed to create verification appointment.'
+          );
+
+          console.error(
+            'Appointment Error:',
+            result
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------------------
+        // Change request status
+        // -----------------------------------------------------
+
+        const statusResult =
+          await DB.updateRequest({
+
+            request_id:
+              request.id,
+
+            status:
+              'appointment_scheduled'
+
+          });
+
+
+        if (!statusResult.success) {
+
+          alert(
+            'Appointment was created, but request status could not be updated.'
+          );
+
+          console.error(
+            'Request Status Error:',
+            statusResult
+          );
+
+          return;
+        }
+
+
+        // -----------------------------------------------------
+        // Success
+        // -----------------------------------------------------
+
+        alert(
+          'Recipient verification appointment scheduled successfully!'
+        );
+
+
+        closeApptModal();
+
+
+        selectedRecipientRequest =
+          null;
+
+
+        await showRecipientRequests();
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Recipient Appointment Error:',
+          error
+        );
+
+
+        alert(
+          'Failed to schedule recipient verification appointment.'
+        );
+
+      }
+
+    }
+
+    // =========================================================
+    // UPDATE RECIPIENT REQUEST STATUS
+    // =========================================================
+
+    async function updateRequestStatus(
+      requestId,
+      organId,
+      status
+    ) {
+
+      try {
+
+        // =====================================================
+        // ACCEPT
+        // =====================================================
+
+        if (status === 'approved') {
+
+          // First book the organ
+          const organResult =
+            await DB.bookOrgan({
+              organ_id:
+                organId
+            });
+
+
+          if (!organResult.success) {
+
+            alert(
+              organResult.message ||
+              'Unable to book the organ.'
+            );
+
+            console.error(
+              'Book Organ Error:',
+              organResult
+            );
+
+            return;
+          }
+
+
+          // Then approve request
+          const requestResult =
+            await DB.updateRequest({
+
+              request_id:
+                requestId,
+
+              status:
+                'approved'
+
+            });
+
+
+          if (!requestResult.success) {
+
+            alert(
+              requestResult.message ||
+              'Unable to approve recipient request.'
+            );
+
+            console.error(
+              'Approve Request Error:',
+              requestResult
+            );
+
+            return;
+          }
+
+
+          alert(
+            'Recipient request accepted successfully.'
+          );
+
+        }
+
+
+        // =====================================================
+        // REJECT
+        // =====================================================
+
+        else if (status === 'rejected') {
+
+          // Reject request
+          const requestResult =
+            await DB.updateRequest({
+
+              request_id:
+                requestId,
+
+              status:
+                'rejected'
+
+            });
+
+
+          if (!requestResult.success) {
+
+            alert(
+              requestResult.message ||
+              'Unable to reject recipient request.'
+            );
+
+            console.error(
+              'Reject Request Error:',
+              requestResult
+            );
+
+            return;
+          }
+
+
+          // Return organ to inventory
+          const organResult =
+            await DB.updateOrgan(
+              organId,
+              {
+                status:
+                  'available'
+              }
+            );
+
+
+          if (!organResult.success) {
+
+            console.error(
+              'Restore Organ Error:',
+              organResult
+            );
+
+            alert(
+              'Request rejected, but the organ could not be returned to inventory.'
+            );
+
+            return;
+          }
+
+
+          alert(
+            'Recipient request rejected. Organ is available again.'
+          );
+
+        }
+
+
+        // =====================================================
+        // OTHER STATUS
+        // =====================================================
+
+        else {
+
+          const result =
+            await DB.updateRequest({
+
+              request_id:
+                requestId,
+
+              status:
+                status
+
+            });
+
+
+          if (!result.success) {
+
+            alert(
+              result.message ||
+              'Unable to update request.'
+            );
+
+            return;
+          }
+
+
+          alert(
+            'Request updated successfully.'
+          );
+
+        }
+
+
+        // =====================================================
+        // REFRESH
+        // =====================================================
+
+        await showRecipientRequests();
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Recipient Request Status Error:',
+          error
+        );
+
+
+        alert(
+          'Failed to update recipient request.'
+        );
+
+      }
+
+    }
+
+    // =========================================
+    // DONOR REQUESTS
+    // =========================================
+
+    async function showDonorRequests(markSeen = false) {
+
+      setActive('donorBtn');
+
+
+      const response =
+        await DB.getDonors();
+
+
+      const donors =
+        Array.isArray(response)
+          ? response
+          : response.donors || [];
+
+
+      const myDonors =
+        donors
+
+          .filter(
+
+            donor =>
+
+              parseInt(donor.hospital_id)
+              ===
+              parseInt(currentUser.id)
+
+          )
+
+          .sort(
+
+            (a, b) =>
+
+              parseInt(b.id)
+              -
+              parseInt(a.id)
+
+          );
+
+
+      /*
+       =========================================================
+       MARK DONOR REQUESTS AS SEEN
+       0 = UNSEEN
+       1 = SEEN
+    
+       This runs ONLY when markSeen = true.
+       Therefore automatic calls to showDonorRequests()
+       will NOT mark new requests as seen.
+       =========================================================
+      */
+
+      if (markSeen === true) {
+
+        try {
+
+          await fetch(
+            'api/donors/markDonorRequestsSeen.php',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type': 'application/json'
+              },
+
+              body: JSON.stringify({
+                hospital_id: currentUser.id
+              })
+            }
+          );
+
+        } catch (error) {
+
+          console.error(
+            'Mark Donor Requests Seen Error:',
+            error
+          );
+
+        }
+
+      }
+
+
+      /*
+       =========================================================
+       HIDE BADGE AFTER OPENING DONOR REQUESTS
+       =========================================================
+      */
+
+      const donorBadge =
+        document.getElementById(
+          'donorRequestCount'
+        );
+
+
+      if (donorBadge) {
+
+        donorBadge.style.display =
+          'none';
+
+      }
+
+
+      /*
+       =========================================================
+       NO DONOR REQUESTS
+       =========================================================
+      */
+
+      if (
+        myDonors.length ===
+        0
+      ) {
+
+        document.getElementById(
+          'dashMain'
+        ).innerHTML = `
+
+      <button
+        class="back-btn"
+        onclick="showHospitalOverview()">
+
+        ← Back to Overview
+
+      </button>
+
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          💚
+        </div>
+
+        <h3>
+          No donor requests
+        </h3>
+
+      </div>
+
+    `;
+
+        return;
+
+      }
+
+
+      /*
+       =========================================================
+       DONOR REQUEST CARDS
+       =========================================================
+      */
+
+      document.getElementById(
+        'dashMain'
+      ).innerHTML = `
+
+    <button
+      class="back-btn"
+      onclick="showHospitalOverview()">
+
+      ← Back to Overview
+
+    </button>
+
+
+    <div class="request-grid">
+
+      ${myDonors.map(
+        donor => `
+
+        <div class="profile-card">
+
+          <h3>
+            ${donor.name}
+          </h3>
+
+          <br>
+
+
+          <p>
+
+            <strong>
+              Organ:
+            </strong>
+
+            ${donor.organs}
+
+          </p>
+
+
+          <p>
+
+            <strong>
+              Blood Group:
+            </strong>
+
+            ${donor.blood_group}
+
+          </p>
+
+
+          <p>
+
+            <strong>
+              City:
+            </strong>
+
+            ${donor.city}
+
+          </p>
+
+          <p>
+
+  <strong>
+    Family Member Name:
+  </strong>
+
+  ${donor.family_member_name || 'N/A'}
+
+</p>
+
+
+<p>
+
+  <strong>
+    Relationship:
+  </strong>
+
+  ${donor.family_member_relation || 'N/A'}
+
+</p>
+
+
+<p>
+
+  <strong>
+    Family Member Phone:
+  </strong>
+
+  ${donor.family_member_phone || 'N/A'}
+
+</p>
+          <p>
+
+            <strong>
+              Status:
+            </strong>
+
+            ${donor.verification_status ===
+            'family_arrived'
+
+            ? `
+
+                <span class="status available">
+
+                  🏥 Donor Arrived at Hospital
+
+                </span>
+
+              `
+
+            : donor.verification_status
+          }
+
+          </p>
+
+
+          <p>
+
+            <strong>
+              Donor Type:
+            </strong>
+
+            ${donor.donor_type}
+
+          </p>
+
+
+          <p>
+
+            <strong>
+              Requested:
+            </strong>
+
+            ${donor.created_at}
+
+          </p>
+
+
+          <br>
+
+
+          ${donor.verification_status ===
+            'pending'
+
+            ? `
+
+              <button
+                class="btn-primary"
+                onclick="
+                  testDonor(
+                    ${donor.id}
+                  )
+                ">
+
+                Verify Donor
+
+              </button>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'verified'
+
+            ? `
+
+              <button
+                class="btn-primary"
+                onclick="
+                  openDonorAppointment(
+                    ${donor.id}
+                  )
+                ">
+
+                Schedule Appointment
+
+              </button>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'appointment_scheduled'
+
+            ? `
+
+              <div
+                style="
+                  display:flex;
+                  gap:10px;
+                  margin-top:15px;
+                ">
+
+                <button
+                  class="btn-primary"
+                  onclick="
+                    updateFinalDonorStatus(
+                      ${donor.id},
+                      'donor_accepted'
+                    )
+                  ">
+
+                  Accept As Donor
+
+                </button>
+
+
+                <button
+                  class="btn-ghost"
+                  onclick="
+                    updateFinalDonorStatus(
+                      ${donor.id},
+                      'donor_rejected'
+                    )
+                  ">
+
+                  Reject As Donor
+
+                </button>
+
+              </div>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'organ_donation_requested'
+
+            ? `
+
+              <button
+                class="btn-primary"
+                onclick="
+                  openMedicalTeamReadyModal(
+                    ${donor.id}
+                  )
+                "
+                style="
+                  margin-top:15px;
+                ">
+
+                🚨 Medical Team Ready
+
+              </button>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'ot_ready'
+
+            ? `
+
+              <span
+                class="status available"
+                style="
+                  display:inline-block;
+                  margin-top:15px;
+                ">
+
+                🏥 Medical Team Ready —
+                Notification Sent
+
+              </span>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'family_arrived'
+
+            ? `
+
+              <button
+                class="btn-primary"
+                onclick="
+                  updateFinalDonorStatus(
+                    ${donor.id},
+                    'arrival_confirmed'
+                  )
+                "
+                style="
+                  margin-top:15px;
+                ">
+
+                ✅ Confirm Donor Arrival
+
+              </button>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'arrival_confirmed'
+
+            ? `
+
+              <div
+                style="
+                  margin-top:15px;
+                ">
+
+                <span
+                  class="status available"
+                  style="
+                    display:inline-block;
+                  ">
+
+                  ✅ Donor Arrival Confirmed
+
+                </span>
+
+
+                <br>
+                <br>
+
+
+                <button
+                  class="btn-primary"
+                  onclick="
+                    updateFinalDonorStatus(
+                      ${donor.id},
+                      'organ_donated'
+                    )
+                  ">
+
+                  🫀 Donation Completed
+
+                </button>
+
+              </div>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'donor_accepted'
+
+            ? `
+
+              <span
+                class="status available">
+
+                Donor Accepted
+
+              </span>
+
+            `
+
+            : ''
+          }
+
+
+          ${donor.verification_status ===
+            'donor_rejected'
+
+            ? `
+
+              <span
+                class="status rejected">
+
+                Donor Rejected
+
+              </span>
+
+            `
+
+            : ''
+          }
+
+
+        </div>
+
+      `
+      ).join('')}
+
+    </div>
+
+  `;
+
+    }
+
+    // =========================================
+    // EXISTING ORGAN MODAL
+    // =========================================
+
+    function openOrganModal() {
+
+      document.getElementById(
+        'organModal'
+      ).style.display =
+        'flex';
+
+    }
+
+
+    function closeOrganModal() {
+
+      document.getElementById(
+        'organModal'
+      ).style.display =
+        'none';
+
+    }
+
+
+    // =========================================
+    // EXISTING ADD ORGAN
+    // =========================================
+
+    async function submitOrgan() {
+
+      const payload = {
+
+        hospital_id:
+          currentUser.id,
+
+        organ_name:
+          document.getElementById(
+            'organName'
+          ).value,
+
+        blood_group:
+          document.getElementById(
+            'bloodGroup'
+          ).value,
+
+        donor_age:
+          document.getElementById(
+            'donorAge'
+          ).value,
+
+        viability:
+          document.getElementById(
+            'viability'
+          ).value
+
+      };
+
+
+      const response =
+        await fetch(
+
+          'api/organs/addOrgan.php',
+
+          {
+
+            method: 'POST',
+
+            headers: {
+
+              'Content-Type':
+                'application/json'
+
+            },
+
+            body:
+              JSON.stringify(payload)
+
+          }
+
+        );
+
+
+      const result =
+        await response.json();
+
+
+      console.log(result);
+
+
+      if (result.success) {
+
+        alert(
+          'Organ added successfully'
+        );
+
+
+        document.getElementById(
+          'organName'
+        ).value = '';
+
+
+        document.getElementById(
+          'bloodGroup'
+        ).value = '';
+
+
+        document.getElementById(
+          'donorAge'
+        ).value = '';
+
+
+        document.getElementById(
+          'viability'
+        ).value = '';
+
+
+        closeOrganModal();
+
+
+        await showInventory();
+
+      }
+
+      else {
+
+        alert(
+          result.message
+        );
+
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>
