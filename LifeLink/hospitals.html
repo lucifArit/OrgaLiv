@@ -54,57 +54,203 @@
   </div>
 
   <!-- DONOR FORM MODAL -->
-  <div id="donorModal" class="request-modal" style="display:none;">
-    <div class="request-modal-card">
-      <h2>Donor Pledge Form</h2>
-      <p class="modal-sub" id="modalHospitalName"></p>
-      <div id="donorFormError" class="form-error"></div>
-      <div class="form-row">
-        <div class="form-group"><label>Full Name *</label><input type="text" id="dName" /></div>
-        <div class="form-group"><label>Age *</label><input type="number" id="dAge" min="18" max="70" /></div>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><label>Phone *</label><input type="tel" id="dPhone" /></div>
-        <div class="form-group"><label>Email *</label><input type="email" id="dEmail" /></div>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><label>Blood Group *</label>
-          <select id="dBlood">
-            <option value="">Select</option>
-            <option>O+</option>
-            <option>O-</option>
-            <option>A+</option>
-            <option>A-</option>
-            <option>B+</option>
-            <option>B-</option>
-            <option>AB+</option>
-            <option>AB-</option>
-          </select>
-        </div>
-        <div class="form-group"><label>City *</label><input type="text" id="dCity" /></div>
-      </div>
+ <!-- DONOR FORM MODAL -->
+<div id="donorModal" class="request-modal" style="display:none;">
+  <div class="request-modal-card">
+
+    <h2>Donor Pledge Form</h2>
+
+    <p class="modal-sub" id="modalHospitalName"></p>
+
+    <div id="donorFormError" class="form-error"></div>
+
+
+    <!-- Donor Name & Age -->
+    <div class="form-row">
       <div class="form-group">
-        <label>Organs willing to donate *</label>
-        <div class="organ-checklist">
-          <label class="organ-check"><input type="checkbox" value="Eyes" /> Eyes</label>
-          <label class="organ-check"><input type="checkbox" value="Kidney" /> Kidney</label>
-          <label class="organ-check"><input type="checkbox" value="Liver" /> Liver</label>
-          <label class="organ-check"><input type="checkbox" value="Heart" /> Heart</label>
-          <label class="organ-check"><input type="checkbox" value="Lung" /> Lung</label>
-          <label class="organ-check"><input type="checkbox" value="Cornea" /> Cornea</label>
-          <label class="organ-check"><input type="checkbox" value="Pancreas" /> Pancreas</label>
-        </div>
+        <label>Full Name *</label>
+        <input type="text" id="dName" />
       </div>
+
       <div class="form-group">
-        <label>Any medical conditions (optional)</label>
-        <textarea id="dMedical" placeholder="List any known medical conditions or medications..."></textarea>
-      </div>
-      <div style="display:flex; gap:12px; margin-top:8px;">
-        <button class="form-submit" style="flex:1;" onclick="submitDonorForm()">Submit Pledge →</button>
-        <button class="btn-ghost" style="padding:13px 20px;" onclick="closeDonorModal()">Cancel</button>
+        <label>Age *</label>
+        <input type="number" id="dAge" min="18" max="70" />
       </div>
     </div>
+
+
+    <!-- Phone & Email -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone *</label>
+        <input type="tel" id="dPhone" />
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="dEmail" />
+      </div>
+    </div>
+
+
+   <!-- City & Blood Group -->
+<div class="form-row">
+
+  <!-- City -->
+  <div class="form-group">
+    <label>City *</label>
+
+    <input
+      type="text"
+      id="dCity"
+      placeholder="Enter your city"
+    />
   </div>
+
+
+  <!-- Blood Group -->
+  <div class="form-group">
+    <label>Blood Group *</label>
+
+    <select id="dBlood">
+      <option value="">Select</option>
+      <option>O+</option>
+      <option>O-</option>
+      <option>A+</option>
+      <option>A-</option>
+      <option>B+</option>
+      <option>B-</option>
+      <option>AB+</option>
+      <option>AB-</option>
+    </select>
+
+  </div>
+
+</div>
+
+
+    <!-- Emergency Family Contact -->
+    <div class="form-section">
+
+      <h3>Emergency Family Contact</h3>
+
+      <p class="modal-sub">
+        Please provide a family member, spouse, or guardian who can be contacted when necessary.
+      </p>
+
+      <!-- Family Name & Relation -->
+      <div class="form-row">
+
+        <div class="form-group">
+          <label>Name *</label>
+          <input
+            type="text"
+            id="familyMemberName"
+            placeholder="Enter family member, spouse, or guardian name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Relation *</label>
+          <input
+            type="text"
+            id="familyMemberRelation"
+            placeholder="e.g. Father, Mother, Husband, Wife, Guardian"
+          />
+        </div>
+
+      </div>
+
+
+      <!-- Family Phone -->
+      <div class="form-group">
+        <label>Phone *</label>
+        <input
+          type="tel"
+          id="familyMemberPhone"
+          placeholder="Enter their phone number"
+        />
+      </div>
+
+    </div>
+
+
+    <!-- Organs Willing to Donate -->
+    <div class="form-group">
+
+      <label>Organs willing to donate *</label>
+
+      <div class="organ-checklist">
+
+        <label class="organ-check">
+          <input type="checkbox" value="Eyes" /> Eyes
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Kidney" /> Kidney
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Liver" /> Liver
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Heart" /> Heart
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Lung" /> Lung
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Cornea" /> Cornea
+        </label>
+
+        <label class="organ-check">
+          <input type="checkbox" value="Pancreas" /> Pancreas
+        </label>
+
+      </div>
+
+    </div>
+
+
+    <!-- Medical Conditions -->
+    <div class="form-group">
+
+      <label>Any medical conditions (optional)</label>
+
+      <textarea
+        id="dMedical"
+        placeholder="List any known medical conditions or medications..."
+      ></textarea>
+
+    </div>
+
+
+    <!-- Form Buttons -->
+    <div style="display:flex; gap:12px; margin-top:8px;">
+
+      <button
+        class="form-submit"
+        style="flex:1;"
+        onclick="submitDonorForm()"
+      >
+        Submit Pledge →
+      </button>
+
+      <button
+        class="btn-ghost"
+        style="padding:13px 20px;"
+        onclick="closeDonorModal()"
+      >
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
+</div>
 
   <!-- FOOTER -->
 <footer class="footer">
@@ -525,6 +671,18 @@
         document.getElementById('dBlood')
           .value;
 
+      const familyName =
+    document.getElementById('familyMemberName')
+      .value.trim();
+
+const familyRelation =
+    document.getElementById('familyMemberRelation')
+      .value;
+
+const familyPhone =
+    document.getElementById('familyMemberPhone')
+      .value.trim();
+
       const city =
         document.getElementById('dCity')
           .value.trim();
@@ -553,6 +711,9 @@
         !phone ||
         !email ||
         !blood ||
+        !familyName ||
+        !familyRelation ||
+        !familyPhone ||
         !city
       ) {
 
@@ -602,6 +763,15 @@
         blood_group:
           blood,
 
+        family_member_name:
+          familyName,   
+        
+        family_member_relation:
+          familyRelation,
+
+        family_member_phone:
+          familyPhone,
+        
         city,
 
         medical_history:
