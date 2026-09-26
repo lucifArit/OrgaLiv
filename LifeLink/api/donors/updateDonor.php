@@ -450,28 +450,57 @@ if ($status === 'organ_donated') {
         $donor['organs'];
 
 
-    // =====================================
-    // CONVERT ORGANS INTO ARRAY
-    // =====================================
+   // =====================================
+// CONVERT ORGANS INTO ARRAY
+// =====================================
 
-    $organs = json_decode(
-        $organsData,
-        true
+$organs = json_decode(
+    $organsData,
+    true
+);
+
+
+// =====================================
+// HANDLE JSON ARRAY
+// =====================================
+
+if (is_array($organs)) {
+
+    // JSON format already correct
+    // Example:
+    // ["Eyes", "Cornea"]
+
+    $organs = array_map(
+        'trim',
+        $organs
     );
 
+}
 
-    // =====================================
-    // IF ORGANS IS NOT JSON
-    // TREAT IT AS SINGLE ORGAN
-    // =====================================
 
-    if (!is_array($organs)) {
+// =====================================
+// HANDLE COMMA-SEPARATED ORGANS
+// =====================================
 
-        $organs = [
-            trim($organsData)
-        ];
-    }
+else {
 
+    /*
+     * If the donor data is stored like:
+     *
+     * Eyes, Cornea
+     *
+     * split it into:
+     *
+     * Eyes
+     * Cornea
+     */
+
+    $organs = preg_split(
+        '/\s*,\s*/',
+        trim($organsData)
+    );
+
+}
 
     // =====================================
     // ADD EACH ORGAN SEPARATELY
