@@ -288,6 +288,7 @@ img { max-width: 100%; }
 .hero {
   background: linear-gradient(135deg, var(--ink) 0%, var(--ink-soft) 50%, #1a2f4e 100%);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   position: relative;
@@ -784,78 +785,104 @@ img { max-width: 100%; }
 .timeline-dot.active { background: var(--red); box-shadow: 0 0 0 3px rgba(229,57,53,0.2); }
 .timeline-label { font-size: 0.8rem; font-weight: 600; }
 .timeline-sub { font-size: 0.8rem; color: var(--muted); }
-
 /* ===================== RESPONSIVE ===================== */
 @media (max-width: 768px) {
-  .hero { padding: 60px 24px; }
-  .hero-visual { display: none; }
+ .hero {
+    padding: 12px 24px 60px;
+  }
+
+  .hero-badge {
+    margin-top: -20px;
+  }
+  .hero-badge {
+    padding: 8px;
+  }
+  .hero-visual {
+    position: absolute;
+    top: 130px;
+    right: 20px;
+    transform: none;
+    width: 110px;
+    height: 110px;
+    margin: 0;
+  }
+  .heart-icon {
+    font-size: 36px;
+  }
+  .r1 { width: 55px; height: 55px; }
+  .r2 { width: 85px; height: 85px; }
+  .r3 { width: 110px; height: 110px; }
+
   .paths-grid { grid-template-columns: 1fr; }
   .path-divider { flex-direction: row; }
   .divider-line { width: 80px; height: 1px; }
   .dashboard-layout { grid-template-columns: 1fr; }
   .dash-sidebar { position: static; height: auto; }
+
   .page-header {
-  height: auto;
-  padding: 32px 20px 60px;
-}
-.search-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 14px;
-  height: auto;
-  width: auto;
-  background: var(--white);
-  border-radius: 16px;
-  border-top: 4px solid var(--red);
-  box-shadow: var(--shadow-lg);
-  padding: 22px 18px;
-  margin: -40px 16px 0;
-  transform: none;
-  position: relative;
-  z-index: 10;
-}
+    height: auto;
+    padding: 32px 20px 60px;
+  }
 
-.search-bar .search-field {
-  flex: 1 1 140px;
-  gap: 6px;
-}
+  .search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    height: auto;
+    width: auto;
+    background: var(--white);
+    border-radius: 16px;
+    border-top: 4px solid var(--red);
+    box-shadow: var(--shadow-lg);
+    padding: 22px 18px;
+    margin: -40px 16px 0;
+    transform: none;
+    position: relative;
+    z-index: 10;
+  }
 
-.search-bar .search-field label {
-  color: var(--red);
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 6px;
-}
+  .search-bar .search-field {
+    flex: 1 1 140px;
+    gap: 6px;
+  }
 
-.search-bar .search-field input,
-.search-bar .search-field select {
-  width: 100%;
-  padding: 11px 12px;
-  font-size: 0.85rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
+  .search-bar .search-field label {
+    color: var(--red);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
 
-.search-bar .search-field input:focus,
-.search-bar .search-field select:focus {
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(229,57,53,0.1);
-}
+  .search-bar .search-field input,
+  .search-bar .search-field select {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
 
-.search-bar .search-btn,
-.search-bar button[onclick="clearFilters()"],
-.search-bar button[onclick="clearSearch()"] {
-  flex: 1 1 140px;
-  width: auto;
-  padding: 12px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border-radius: 10px;
-}
+  .search-bar .search-field input:focus,
+  .search-bar .search-field select:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(229,57,53,0.1);
+  }
+
+  .search-bar .search-btn,
+  .search-bar button[onclick="clearFilters()"],
+  .search-bar button[onclick="clearSearch()"] {
+    flex: 1 1 140px;
+    width: auto;
+    padding: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+
   .footer-inner { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
   .urgency-inner { flex-direction: column; }
