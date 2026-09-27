@@ -480,9 +480,7 @@ img { max-width: 100%; }
 .footer-col a { display: block; font-size: 0.8rem; margin-bottom: 10px; opacity: 0.8; transition: opacity 0.2s; }
 .footer-col a:hover { opacity: 1; color: var(--red); }
 .footer-bottom { max-width: 1500px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; font-size: 0.8rem; opacity: 0.5; }
-.footer-col:last-child {
-  text-align: right;
-}
+
 @media (max-width: 768px) {
   .footer {
     padding: 48px 20px 24px;
@@ -506,19 +504,8 @@ img { max-width: 100%; }
   }
 
   .footer-links {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
-    width: 100%;
-  }
-
-  .footer-col {
-    flex: 1;
-  }
-
-  .footer-col:last-child {
-    text-align: right;
+    justify-content: center;
+    gap: 56px;
   }
 
   .footer-col h4 {
