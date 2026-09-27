@@ -1,210 +1,154 @@
-async function updateRequestStatus(
-  requestId,
-  organId,
-  status
-) {
+<?php
 
-  try {
+// =========================================
+// SHOW ERRORS
+// =========================================
 
-    // =========================================
-    // UPDATE REQUEST STATUS
-    // =========================================
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
-    const result =
-      await DB.updateRequest({
 
-        request_id:
-          requestId,
+// =========================================
+// JSON RESPONSE
+// =========================================
 
-        status:
-          status
+header("Content-Type: application/json");
 
-      });
 
+// =========================================
+// DATABASE CONNECTION
+// =========================================
 
-    // =========================================
-    // CHECK REQUEST UPDATE
-    // =========================================
+include("../db.php");
 
-    if (!result.success) {
 
-      alert(
-        result.message ||
-        'Failed to update recipient request.'
-      );
+// =========================================
+// GET JSON DATA
+// =========================================
 
-      console.error(
-        'Request Update Error:',
-        result
-      );
+$data = json_decode(
+    file_get_contents("php://input"),
+    true
+);
 
-      return;
-    }
 
+// =========================================
+// FALLBACK FOR FORM DATA
+// =========================================
 
-    // =========================================
-    // ACCEPT
-    // =========================================
+if (!is_array($data)) {
 
-    if (status === 'approved') {
-
-      const organResult =
-        await DB.bookOrgan({
-
-          organ_id:
-            organId
-
-        });
-
-
-      if (!organResult.success) {
-
-        alert(
-          'Request approved, but organ could not be booked.'
-        );
-
-        console.error(
-          'Book Organ Error:',
-          organResult
-        );
-
-        return;
-      }
-
-    }
-
-
-    // =========================================
-    // REJECT
-    // =========================================
-
-    if (status === 'rejected') {
-
-      // Get the organ details first
-      const organResult =
-        await DB.getOrganById(
-          organId
-        );
-
-
-      if (
-        !organResult ||
-        !organResult.success ||
-        !organResult.organ
-      ) {
-
-        alert(
-          'Request rejected, but organ details could not be found.'
-        );
-
-        console.error(
-          'Get Organ Error:',
-          organResult
-        );
-
-        return;
-      }
-
-
-      const organ =
-        organResult.organ;
-
-
-      // Return organ to AVAILABLE status
-      const updateOrganResult =
-        await DB.updateOrgan(
-
-          organId,
-
-          {
-
-            type:
-              organ.type,
-
-            blood_group:
-              organ.blood_group,
-
-            donor_age:
-              organ.donor_age,
-
-            details:
-              organ.details,
-
-            viability:
-              organ.viability,
-
-            status:
-              'available'
-
-          }
-
-        );
-
-
-      if (!updateOrganResult.success) {
-
-        alert(
-          'Request rejected, but organ could not be returned to available status.'
-        );
-
-        console.error(
-          'Update Organ Error:',
-          updateOrganResult
-        );
-
-        return;
-      }
-
-    }
-
-
-    // =========================================
-    // SUCCESS MESSAGE
-    // =========================================
-
-    if (status === 'approved') {
-
-      alert(
-        'Recipient request accepted successfully.'
-      );
-
-    }
-
-    else if (status === 'rejected') {
-
-      alert(
-        'Recipient request rejected. Organ is now available again.'
-      );
-
-    }
-
-    else {
-
-      alert(
-        'Request updated successfully.'
-      );
-
-    }
-
-
-    // =========================================
-    // REFRESH
-    // =========================================
-
-    await showRecipientRequests();
-
-
-  } catch (error) {
-
-    console.error(
-      'Recipient Request Status Error:',
-      error
-    );
-
-    alert(
-      'Failed to update recipient request.'
-    );
-
-  }
+    $data = $_POST;
 
 }
+
+
+// =========================================
+// VALIDATE ORGAN ID
+// =========================================
+
+if (
+    !is_array($data) ||
+    !isset($data['id'])
+) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Organ ID is required",
+        "received" => $data
+    ]);
+
+    exit;
+}
+
+
+$id = (int)$data['id'];
+
+
+// =========================================
+// BUILD DYNAMIC UPDATE
+// =========================================
+// Only the fields actually sent by the
+// frontend get updated. This supports both:
+//   DB.updateOrgan(id, { status: 'available' })
+//   DB.updateOrgan(id, { type, blood_group, donor_age, details, viability, status })
+// =========================================
+
+$allowedFields = [
+    "type",
+    "blood_group",
+    "donor_age",
+    "details",
+    "viability",
+    "status"
+];
+
+$setParts = [];
+
+foreach ($allowedFields as $field) {
+
+    if (isset($data[$field])) {
+
+        $safeValue = mysqli_real_escape_string(
+            $conn,
+            $data[$field]
+        );
+
+        $setParts[] = "$field='$safeValue'";
+    }
+}
+
+
+// =========================================
+// NOTHING TO UPDATE
+// =========================================
+
+if (empty($setParts)) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => "No fields provided to update"
+    ]);
+
+    exit;
+}
+
+
+// =========================================
+// UPDATE QUERY
+// =========================================
+
+$sql = "
+    UPDATE organs
+    SET " . implode(", ", $setParts) . "
+    WHERE id='$id'
+";
+
+
+$result = mysqli_query(
+    $conn,
+    $sql
+);
+
+
+// =========================================
+// RESPONSE
+// =========================================
+
+if (!$result) {
+
+    echo json_encode([
+        "success" => false,
+        "message" => mysqli_error($conn)
+    ]);
+
+    exit;
+}
+
+
+echo json_encode([
+    "success" => true,
+    "message" => "Organ updated successfully"
+]);
+
+?>
