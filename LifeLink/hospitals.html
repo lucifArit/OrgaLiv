@@ -12,23 +12,25 @@
 </head>
 
 <body>
-  <nav class="nav" id="mainNav">
-    <div class="nav-inner">
-      <a href="index.html" class="logo">Orga<span>Liv</span></a>
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="hospitals.html" class="active">Hospitals</a>
-        <a href="find-organ.html">Find Organ</a>
-        <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
-      </div>
-      <div class="nav-actions">
-        <div id="navGuest"><a href="login.html" class="btn-ghost">Log In</a><a href="register.html"
-            class="btn-primary">Register</a></div>
-        <div id="navUser" style="display:none"><span class="user-greeting" id="userGreeting"></span><button
-            class="btn-ghost" onclick="logout()">Log Out</button></div>
-      </div>
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Orga<span>Liv</span></a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-checkbox">
+    <label for="navToggle" class="nav-toggle-label"><span></span><span></span><span></span></label>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="hospitals.html" class="active">Hospitals</a>
+      <a href="find-organ.html">Find Organ</a>
+      <a href="dashboard.html" id="dashLink" style="display:none">Dashboard</a>
     </div>
-  </nav>
+    <div class="nav-actions">
+      <div id="navGuest"><a href="login.html" class="btn-ghost">Log In</a>
+        <a href="register.html" class="btn-primary">Register</a></div>
+      <div id="navUser" style="display:none"><span class="user-greeting" id="userGreeting"></span><button
+          class="btn-ghost" onclick="logout()">Log Out</button></div>
+    </div>
+  </div>
+</nav>
 
   <div class="page-header">
     <div class="page-header-inner">
